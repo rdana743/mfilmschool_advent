@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Кинолента 2026 — семь дней кино с Московской школой кино. Кадры, подарки и розыгрыш трёх боксов 28 декабря.">
+<meta name="theme-color" content="#10100f">
+<title>Кинолента 2026 — Адвент Московской школы кино</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#calendar">Перейти к календарю</a>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="https://moscowfilmschool.ru/" aria-label="Московская школа кино"><img src="mshk.svg" alt=""></a>
+    <nav aria-label="Разделы"><a href="#calendar">Календарь</a><a href="#rules">Как участвовать</a><a href="#prizes">Финал</a></nav>
+    <a class="ticket-link" href="#progress">Мои билеты <b id="nav-count">0</b></a>
+  </div>
+</header>
+<main>
+  <div class="contact-sheet">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <p class="eyebrow hero-date">Адвент Московской школы кино <span>21–28 декабря</span></p>
+        <h1 id="hero-title">Кинолента <em>2026</em></h1>
+        <p class="hero-subtitle">Семь дней кино</p>
+        <p class="hero-copy">Открывайте по кадру в день. Внутри — вопрос, подарок и билет на розыгрыш 28 декабря.</p>
+      </div>
+    </section>
+    <section class="calendar" id="calendar" aria-labelledby="calendar-title">
+      <div class="wrap film-guide">
+        <div>
+          <h2 class="visually-hidden" id="calendar-title">Семь кадров до премьеры</h2>
+          <button class="pencil-link" id="hero-open" type="button">Открыть сегодняшний кадр</button>
+        </div>
+        <p id="calendar-description" class="pencil-note">новый кадр в полночь по Москве</p>
+      </div>
+      <div class="filmstrip" id="filmstrip">
+        <div id="cards" class="film-rows"></div>
+      </div>
+      <div class="wrap calendar-end">
+      <div class="final-screen" id="final-screen" hidden>
+        <div><p class="eyebrow">28 декабря · Международный день кино</p><h3>Премьера!</h3><p>Кинолента собрана. Сегодня разыгрываем три бокса с мерчем МШК, подарками партнёров и скидками на обучение.</p><a class="primary" id="final-raffle" href="#prizes">К розыгрышу</a></div>
+      </div>
+      <div class="progress" id="progress">
+        <div class="progress-ticket">
+          <div><h3>Ваши билеты</h3><p id="ticket-copy">Первый билет ждёт в сегодняшнем кадре.</p></div>
+          <div class="count" id="count" aria-live="polite">0 <small>/ 7</small></div>
+          <div class="meter" id="meter" aria-hidden="true"></div>
+        </div>
+        <details class="discounts">
+          <summary>Скидка на обучение <span id="discount">0%</span></summary>
+          <p>Условия для демонстрации</p>
+          <div class="tiers"><span id="tier-three">3 кадра <b>5%</b></span><span id="tier-six">6 кадров <b>10%</b></span></div>
+          <p id="discount-copy">Первая ступень откроется за 3 кадра.</p>
+        </details>
+      </div>
+      <div class="demo-bar">
+        <label for="demo-day">Дата в предпросмотре</label><select id="demo-day"></select>
+      </div>
+      </div>
+    </section>
+  </div>
+  <section class="rules" id="rules" aria-labelledby="rules-title">
+    <div class="wrap section">
+      <h2 class="section-title" id="rules-title">Как это работает</h2>
+      <div class="steps">
+        <article><h3>Откройте кадр</h3><p>Каждый день с 21 по 27 декабря в календаре доступен новый кадр.</p></article>
+        <article><h3>Ответьте на вопрос</h3><p>Все вопросы о кино. Заполните форму при первом участии, дальше нужен только ответ.</p></article>
+        <article><h3>Заберите подарок</h3><p>Промокод, скидка или другой подарок появится в кадре. Копию подарка пришлём на почту.</p></article>
+        <article><h3>Участвуйте в финале</h3><p>За каждый день участия начисляется один билет. Чем больше билетов, тем выше шанс на выигрыш.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="prizes" id="prizes" aria-labelledby="prizes-title">
+    <div class="wrap prize-layout">
+      <figure><img src="frame-8.jpg" alt="Чёрный подарочный бокс с бантом в кинозале" loading="lazy" width="768" height="512"></figure>
+      <div class="prize-copy">
+        <p class="eyebrow">Премьера · 28 декабря</p>
+        <h2 id="prizes-title">Что в боксах?</h2>
+        <p>Три бокса с мерчем Московской школы кино, подарками от партнёров и скидками на обучение.</p>
+        <p>Участвуйте во всех семи днях, чтобы собрать максимум билетов. Победителей определит генератор случайных чисел.</p>
+        <details class="raffle" id="raffle">
+          <summary>Попробовать розыгрыш</summary>
+          <p>В демо участвуют тестовые профили и ваши билеты. После выигрыша остальные билеты победителя выбывают.</p>
+          <button class="primary" id="draw" type="button">Разыграть три бокса</button>
+          <div id="draw-result" role="status"></div>
+          <button class="text-btn" id="reset-draw" type="button" hidden>Сбросить демо-результат</button>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section class="kinotop" aria-labelledby="kinotop-title">
+    <div class="wrap top-layout">
+      <p class="eyebrow">После праздников</p>
+      <h2 id="kinotop-title">Кинотоп <em>МШК 2026</em></h2>
+      <p>В январе соберём из ваших ответов рейтинг любимых фильмов года.</p>
+    </div>
+  </section>
+  <section class="school" id="school" aria-labelledby="school-title">
+    <div class="wrap section">
+      <div class="section-head">
+        <div><p class="eyebrow accent">Московская школа кино</p><h2 id="school-title">Снимайте своё кино</h2></div>
+        <p>Программы, которые стартуют в 2027 году. Выберите направление и подайте заявку на сайте МШК.</p>
+      </div>
+      <div class="programs">
+        <article><p class="eyebrow">Февраль · Онлайн и очно</p><h3>Продюсер как владелец проекта</h3><a href="https://moscowfilmschool.ru/courses/prodyuser-kak-vladelec/" aria-label="Подать заявку на программу «Продюсер как владелец проекта»">Подать заявку</a></article>
+        <article><p class="eyebrow">1 марта · Онлайн</p><h3>Современное кино</h3><a href="https://moscowfilmschool.ru/courses/sovremennoe-kino-special/" aria-label="Подать заявку на программу «Современное кино»">Подать заявку</a></article>
+        <article><p class="eyebrow">29 марта · Онлайн</p><h3>Сценарист сериала</h3><a href="https://moscowfilmschool.ru/courses/stsenarist-seriala/" aria-label="Подать заявку на программу «Сценарист сериала»">Подать заявку</a></article>
+      </div>
+      <a class="all-courses" href="https://moscowfilmschool.ru/courses/">Все программы МШК</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="partners" aria-labelledby="partners-title">
+      <h2 class="eyebrow" id="partners-title">Партнёры адвента</h2>
+      <ul>
+        <li><a href="https://ornament-mag.com/"><img src="ornament.svg" alt="ORNAMENT"></a></li>
+        <li><a href="https://nonfiction.ru/"><img src="alpina.svg" alt="Альпина нон-фикшн"></a></li>
+        <li><a href="https://holycorn.ru/"><img src="holycorn.png" alt="HOLY CORN"></a></li>
+        <li><a href="https://engineer-history.ru/"><img src="engineer.svg" alt="Глазами инженера"></a></li>
+      </ul>
+    </div>
+    <div class="footer-nav">
+      <a class="brand" href="https://moscowfilmschool.ru/" aria-label="Московская школа кино"><img src="mshk.svg" alt=""></a>
+      <button class="text-btn" id="open-terms" type="button">Правила акции</button>
+      <a href="https://moscowfilmschool.ru/privacy-policy/">Политика конфиденциальности</a>
+      <a href="https://moscowfilmschool.ru/contacts/">Контакты</a>
+    </div>
+  </div>
+</footer>
+<dialog id="modal" aria-labelledby="modal-title">
+  <div class="dialog-inner">
+    <form method="dialog" class="close-form"><button class="close" aria-label="Закрыть">×</button></form>
+    <p class="eyebrow accent" id="modal-label"></p><h2 id="modal-title"></h2><div id="modal-body"></div>
+  </div>
+</dialog>
+<dialog id="terms" aria-labelledby="terms-title">
+  <div class="dialog-inner">
+    <form method="dialog" class="close-form"><button class="close" aria-label="Закрыть правила">×</button></form>
+    <p class="eyebrow accent">Предпросмотр</p><h2 id="terms-title">Правила акции</h2>
+    <ul class="terms-list">
+      <li>Участие открыто с 21 по 27 декабря. Смена дня происходит в полночь по московскому времени.</li>
+      <li>При первом участии нужна регистрация. За ответ на вопрос текущего дня начисляется один билет и открывается подарок. Пропущенный день засчитать позднее нельзя.</li>
+      <li>28 декабря случайным образом выбираются три билета. После выигрыша остальные билеты участника исключаются из розыгрыша. Один участник может выиграть один бокс.</li>
+    </ul>
+    <p class="note">Это краткая версия правил для предпросмотра.</p>
+  </div>
+</dialog>
+</body>
+</html>
