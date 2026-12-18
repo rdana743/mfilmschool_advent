@@ -31,7 +31,7 @@
     <section class="calendar" id="calendar" aria-labelledby="calendar-title">
       <div class="wrap film-guide">
         <h2 class="visually-hidden" id="calendar-title">Календарь на декабрь</h2>
-        <div><button id="hero-open" class="primary" type="button"></button></div>
+        <div><button id="hero-open" class="primary" type="button" disabled>Загружаем календарь…</button></div>
         <div class="remind">Каждый день в 12:00 мск <a href="advent.ics" download="Кинолента.ics">Напомнить мне</a></div>
       </div>
       <div class="filmstrip" id="filmstrip">
@@ -56,12 +56,15 @@
           <h3>Скидка на обучение <span id="discount"></span></h3>
           <p id="discount-copy" aria-live="polite"></p>
           <div class="tiers"><span id="tier-three">3 билета <b>5%</b></span><span id="tier-six">6 билетов <b>10%</b></span></div>
-          <small>Предварительные условия</small>
+          <small>Скидки не суммируются</small>
         </div>
       </div>
-      <p class="backup">Билеты хранятся в этом браузере. <button class="text-btn" id="export">Сохранить копию</button> · <button class="text-btn" id="import">Восстановить</button><input id="backup-file" type="file" accept=".json" hidden></p>
+      <div class="account">
+        <p id="account-copy">Загружаем билеты…</p>
+        <button class="text-btn" id="account" hidden>Войти по почте</button>
+        <button class="text-btn" id="retry" hidden>Попробовать снова</button>
+      </div>
       <p role="status" id="save-status"></p>
-      <div class="demo-bar" hidden><label for="demo-day">Дата в предпросмотре</label><select id="demo-day"></select></div>
       </div>
     </section>
   </div>
@@ -137,13 +140,13 @@
 <dialog id="terms" aria-labelledby="terms-title">
   <div class="dialog-inner">
     <form method="dialog" class="close-form"><button class="close" aria-label="Закрыть правила">×</button></form>
-    <p class="eyebrow accent">Предпросмотр</p><h2 id="terms-title">Правила акции</h2>
+    <p class="eyebrow accent">Кинолента 2026</p><h2 id="terms-title">Правила акции</h2>
     <ul class="terms-list">
       <li>Участие открыто с 21 по 27 декабря. Кадр доступен с 12:00 до конца дня по московскому времени.</li>
       <li>При первом участии нужна регистрация. За ответ на вопрос текущего дня начисляется один билет и открывается подарок. Пропущенный день засчитать позднее нельзя.</li>
       <li>28 декабря случайным образом выбираются три билета. После выигрыша остальные билеты участника исключаются из розыгрыша. Один участник может выиграть один набор.</li>
     </ul>
-    <p class="note">Это краткая версия правил для предпросмотра.</p>
+    <p class="note">Один подтверждённый адрес почты — один профиль. Если участников меньше трёх, автоматический розыгрыш приостанавливается.</p>
   </div>
 </dialog>
 </body>

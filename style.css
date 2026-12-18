@@ -246,3 +246,10 @@ dialog{background:white;--red:#202020}
   .card strong {font-size:34px}
   .film-rows {gap:6px}
 }
+.account{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.account .text-btn{color:#75cbfd}
+#ticket-copy,.reward code,#sent,#draw-result{overflow-wrap:anywhere}
+.form-stack .text-btn{justify-self:start;text-align:left}
+.form-stack .primary:disabled{background:#555;color:#fff;cursor:wait}
+.form-stack .error{color:#aa2416}
+.form-stack .error:empty{display:none}

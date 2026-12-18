@@ -1,48 +1,47 @@
-import {winningTickets,days,previewStart,finishDate,dayStatus,completeDay,discountFor} from './rules.mjs';
-
-const storageKey = 'mshk-kinoadvent-demo-v2';
+import {dayStatus} from './rules.mjs';
 const $ = id => document.getElementById(id);
-const modal = $('modal');
-const body = $('modal-body');
-const terms = $('terms');
-const preview = new URLSearchParams(location.search).has('preview');
-const key = preview ? storageKey + '-preview' : storageKey;
-let simulated = 21;
-let memory = {opened:[],registered:false};
-let state;
+const modal = $('modal'), body = $('modal-body'), terms = $('terms');
+const days = Array.from({length:7},(_,i)=>({date:21+i}));
+const finishDate = 28;
+let state, version=0;
 
-function clock() {
-  const now = preview ? Date.UTC(2026,11,Math.floor(simulated),simulated % 1 ? 17 : 12) : Date.now()+3*3600000;
-  const start = Date.UTC(2026,11,21);
-  const number = Math.floor((now-start)/86400000)+21;
-  const today = Math.max(previewStart,Math.min(finishDate,number));
-  return {today,available:number>28 || (number>=21 && new Date(now).getUTCHours()>=12),
-    results:now>=Date.UTC(2026,11,28,16)};
+async function api(route, payload) {
+  const res=await fetch('/api/'+route,payload ? {
+    method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
+  } : {cache:'no-store'});
+  const data=await res.json().catch(()=>({}));
+  if (!res.ok || (!data.opened && !data.challenge)) throw Error(data.error||'Сервис временно недоступен. Попробуйте ещё раз.');
+  return data;
 }
 
-function readState() {
-  let profile = memory;
-  try {
-    profile = JSON.parse(localStorage.getItem(key)) || memory;
-  } catch {
-    $('save-status').textContent = 'Хранилище недоступно. Сохраните копию билетов перед закрытием страницы.';
-  }
-  const opened = days.map(day=>day.date).filter(date=>profile.opened?.includes(date) || memory.opened.includes(date));
-  return {...clock(),opened,registered:Boolean(profile.registered || memory.registered || opened.length)};
-}
-
-function save(next) {
-  memory = {registered:next.registered,opened:[...new Set([...readState().opened,...next.opened])]};
-  try {
-    localStorage.setItem(key,JSON.stringify(memory));
-  } catch {
-    $('save-status').textContent = 'Сохраните копию билетов перед закрытием страницы. Браузер не смог записать прогресс.';
-  }
+function apply(data) {
+  version++;
+  if(state?.registered && state.profile!==data.profile && modal.open) modal.close();
+  state=data;
   render();
 }
 
+async function refresh(){
+  const start=version;
+  try {
+    const data=await api('state');
+    if(start!==version) return;
+    if(JSON.stringify(data)!==JSON.stringify(state)) apply(data);
+    $('retry').hidden=true;
+    $('save-status').textContent='';
+  } catch {
+    $('save-status').textContent='Не удалось обновить календарь. Проверьте соединение.';
+    $('retry').hidden=false;
+  }
+}
+
 function render() {
-  state = readState();
+  const winningTickets = state.winners || [];
+  $('account').hidden=false;
+  $('account').textContent=state.registered?'Выйти':'Войти по почте';
+  $('account-copy').textContent=state.registered?'Ваши билеты сохранены в профиле.':'Уже участвовали? Войдите, чтобы увидеть свои билеты.';
+  $('retry').hidden=true;
+  $('save-status').textContent='';
   const {today,available,opened,results} = state;
   const active = available && today>=21;
   const statuses = {today:'Открыть',done:'Мой подарок',missed:'День прошёл',future:'Закрыт'};
@@ -73,17 +72,20 @@ function render() {
   $('results').hidden=!results;
   $('draw-result').textContent=results && winningTickets.length===3 && new Set(winningTickets).size===3
     ? 'Выигравшие билеты — '+winningTickets.join(', ')
-    : 'Идёт подведение итогов. Здесь появятся номера трёх выигравших билетов.';
+    : state.paused?'Для розыгрыша не набралось трёх участников. О дальнейших действиях сообщит школа.':'Идёт подведение итогов. Здесь появятся номера трёх выигравших билетов.';
+  if(winningTickets.some(n=>Object.values(state.gifts).some(g=>g.number===n))) {
+    $('draw-result').textContent+=' Поздравляем, ваш билет выиграл! Мы свяжемся с вами.';
+  }
   const count=opened.length;
   $('nav-count').textContent=count;
   $('count').textContent=count+' / 7';
-  $('ticket-copy').textContent=count?'Каждый билет участвует в розыгрыше.':'Один ответ — один билет.';
+  $('ticket-copy').textContent=count?Object.values(state.gifts).map(g=>'№ '+g.number).join(' · '):'Один ответ — один билет.';
   $('meter').replaceChildren(...days.map((day,i)=>{
     const step=document.createElement('span');
     step.classList.toggle('filled',i<count);
     return step;
   }));
-  $('discount').textContent=discountFor(count)+'%';
+  $('discount').textContent=state.discount+'%';
   $('tier-three').classList.toggle('active',count>=3);
   $('tier-six').classList.toggle('active',count>=6);
   const left=count<3?3-count:6-count;
@@ -91,7 +93,6 @@ function render() {
 }
 
 function showFinal() {
-  render();
   if (!$('final-screen').hidden) $('final-screen').focus();
 }
 
@@ -100,131 +101,136 @@ function setDialog(day,title) {
   $('modal-title').textContent = title;
 }
 
-function showGift(day,justOpened) {
+function showGift(day) {
   setDialog(day,'Подарок открыт');
-  const intro = justOpened ? 'Спасибо за ответ! Билет за этот день начислен.' : 'Билет за этот день уже в вашей коллекции.';
-  const code = day.code ? '<div class="code-row"><code>'+day.code+'</code><button type="button" class="text-btn" id="copy-code">Скопировать</button></div><p class="code-feedback note" role="status"></p>' : '';
-  const codeNote = day.codeNote ? '<p class="note">'+day.codeNote+'</p>' : '';
-  const link = day.href ? '<a href="'+day.href+'">'+day.link+'</a>' : '';
-  body.innerHTML = '<p>'+intro+'</p><div class="reward"><strong>'+day.gift+'</strong><p>'+day.tip+'</p>'+
-    code+codeNote+link+'</div><p class="note">В предпросмотре письмо не отправляется.</p>'+
-    '<form method="dialog"><button class="primary">Вернуться в календарь</button></form>';
-  const copy = $('copy-code');
-  copy?.addEventListener('click',async () => {
-    const feedback = body.querySelector('.code-feedback');
-    try {
-      await navigator.clipboard.writeText(day.code);
-      feedback.textContent = 'Промокод скопирован.';
-    } catch {
-      feedback.textContent = 'Выделите промокод и скопируйте его вручную.';
-    }
-  });
+  body.innerHTML=`<p id="number"></p><div class="reward"><strong></strong><p></p>
+    <div class="code-row" hidden><code></code><button class="text-btn" type="button">Скопировать</button></div>
+    <a hidden target="_blank" rel="noopener"></a></div>
+    <p class="note">Копию подарка отправим на почту. Подарок также доступен в этом кадре.</p>
+    <form method="dialog"><button class="primary">Вернуться в календарь</button></form>`;
+  $('number').textContent='Ваш билет № '+day.number;
+  body.querySelector('strong').textContent=day.gift;
+  body.querySelector('.reward p').textContent=day.tip;
+  if(day.code){
+    const row=body.querySelector('.code-row');
+    row.hidden=false;
+    row.querySelector('code').textContent=day.code;
+    row.querySelector('button').onclick=async e=>{
+      const btn=e.currentTarget;
+      try{await navigator.clipboard.writeText(day.code);btn.textContent='Скопировано';}
+      catch{btn.textContent='Выделите код и скопируйте вручную';}
+    };
+  }
+  if(day.href){
+    const link=body.querySelector('a');
+    link.href=day.href;link.textContent=day.link;link.hidden=false;
+  }
   body.querySelector('.primary').focus();
 }
 
-function claim(day,answer) {
-  const latest = readState();
-  if (!latest.available || latest.today!==day.date) { modal.close(); render(); return; }
-  const next = completeDay(latest,day.date,latest.today,answer);
-  if (!next.opened.includes(day.date)) {
-    setDialog(day,'Кадр закрыт');
-    body.textContent = 'Ответить можно только на вопрос текущего дня.';
-    return;
-  }
-  save(next);
-  showGift(day,true);
+const emailField='<label>Электронная почта<input type="email" name="email" autocomplete="email" maxlength="254" required></label>';
+const signup=`<div class="sample-fields">
+  <label>ФИО<input name="name" autocomplete="name" minlength="2" maxlength="120" required></label>
+  <label>Телефон<input type="tel" name="phone" autocomplete="tel" maxlength="32" required></label>
+  ${emailField}</div>
+  <label class="checks"><input name="consent" type="checkbox" required><span>Принимаю <button type="button" class="text-btn" id="read-terms">правила акции</button> и согласен на <a href="https://moscowfilmschool.ru/privacy-policy/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
+  <label class="checks"><input name="marketing" type="checkbox">Хочу получать рассылку Московской школы кино</label>`;
+
+function formView(content, label, action) {
+  body.innerHTML='<form class="form-stack">'+content+'<p class="error" role="alert"></p><button class="primary">'+label+'</button></form>';
+  const form=body.querySelector('form');
+  const btn=form.querySelector('.primary');
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(btn.disabled)return;
+    const values=Object.fromEntries(new FormData(form));
+    btn.disabled=true;
+    form.querySelector('.error').textContent='';
+    try {await action(values,form);}
+    catch(err){form.querySelector('.error').textContent=err instanceof TypeError?'Проверьте соединение и повторите попытку.':err.message;}
+    finally{btn.disabled=false;}
+  };
+  form.querySelector('textarea,input')?.focus();
+  return form;
 }
 
-function openDay(date,trigger) {
-  state = readState();
-  const day = days.find(item => item.date === date);
-  if (!day || (!state.available && !state.opened.includes(date))) return;
-  const status = dayStatus(date,state.today,state.opened);
-  if (status !== 'today' && status !== 'done') return;
-  modal.dataset.returnDate = String(date);
-  modal.dataset.returnHero = String(trigger === $('hero-open'));
+async function submitAnswer(day,answer,form){
+  const next=await api('claim',{day,answer,profile:form.dataset.profile});
+  apply(next);
+  if(form.isConnected && modal.open)showGift(next.gifts[day]);
+}
+
+async function requestCode(values,form,date){
+  const {challenge}=await api('code',{email:values.email.trim()});
+  if(!form.isConnected||!modal.open)return;
+  $('modal-title').textContent='Проверьте почту';
+  const pinForm=formView(`<p id="sent"></p>
+    <label>Код из письма<input name="pin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button class="text-btn" type="button" id="resend">Отправить ещё раз</button>
+    <button class="text-btn" type="button" id="change">Изменить данные</button>`,
+    date?'Подтвердить и получить подарок':'Войти',async ({pin},current)=>{
+      const next=await api('verify',{challenge,pin,name:values.name,phone:values.phone,
+        consent:!!values.consent,marketing:!!values.marketing});
+      apply(next);
+      if(!current.isConnected||!modal.open)return;
+      if(!date){modal.close();$('progress').scrollIntoView();return;}
+      if(next.gifts[date]){showGift(next.gifts[date]);return;}
+      answerForm(date,values.answer);
+      body.querySelector('form').requestSubmit();
+    });
+  $('sent').textContent='Отправляем код на '+values.email+'. Он действует 10 минут.';
+  $('change').onclick=()=>date?answerForm(date,values.answer):login();
+  $('resend').onclick=async()=>{
+    try{await requestCode(values,pinForm,date);}
+    catch(err){pinForm.querySelector('.error').textContent=err.message;}
+  };
+}
+
+function answerForm(date,answer=''){
+  setDialog({date},'Кадр дня');
+  const signed=state.registered;
+  const form=formView(`<label class="question"><span></span><textarea name="answer" required maxlength="500" placeholder="Ваш ответ"></textarea></label>
+    ${signed?'':'<button type="button" id="existing" class="text-btn">Уже участвовали? Войти по почте</button>'+signup}`,
+    signed?'Получить подарок и билет':'Получить код на почту', async(values,current)=>{
+      if(!values.answer.trim())throw Error('Напишите ответ.');
+      if(signed)return submitAnswer(date,values.answer,current);
+      if(!/^[+0-9 ()-]+$/.test(values.phone)||!/^\d{10,15}$/.test(values.phone.replace(/\D/g,'')))throw Error('Проверьте номер телефона.');
+      if(values.name.trim().length<2)throw Error('Проверьте имя.');
+      return requestCode(values,current,date);
+    });
+  form.dataset.profile=state.profile||'';
+  form.querySelector('.question span').textContent=state.question||'Ваш ответ';
+  form.elements.answer.value=answer;
+  if(!signed){
+    $('read-terms').onclick=()=>terms.showModal();
+    $('existing').onclick=()=>login(date,form.elements.answer.value);
+  }
+}
+
+function login(date,answer){
+  if(!modal.open)modal.showModal();
+  $('modal-label').textContent='Кинолента МШК';
+  $('modal-title').textContent='Вход по почте';
+  formView(emailField+'<p class="note">Укажите адрес, с которым участвовали в акции.</p>',
+    'Получить код',(values,form)=>requestCode({...values,answer},form,answer?.trim()?date:null));
+}
+
+function openDay(date){
+  if(!state.gifts[date]&&(!state.available||state.today!==date))return;
   modal.showModal();
-  if (status === 'done') {
-    showGift(day,false);
-    return;
-  }
-  setDialog(day,'Кадр дня');
-  const fields = `<div class="sample-fields">
-    <label>ФИО<input type="text" value="Тестовый участник МШК" readonly></label>
-    <label>Телефон<input type="tel" value="+7 000 000-00-00" readonly></label>
-    <label>E-mail<input type="email" value="demo@example.com" readonly></label>
-    </div>
-    <p class="note">Для предпросмотра подставлены тестовые данные.</p>
-    <label class="checks"><input type="checkbox" required>Согласен на обработку персональных данных и принимаю правила акции</label>
-    <label class="checks"><input type="checkbox">Хочу получать рассылку Московской школы кино</label>`;
-  body.innerHTML = '<form class="form-stack"><label class="question">'+day.question+
-    '<textarea name="answer" required maxlength="500" placeholder="Ваш ответ"></textarea></label>'+
-    (day.provisional ? '<p class="note">Временный вопрос для черновика.</p>' : '')+
-    (state.registered ? '' : fields)+
-    '<p class="error" role="status" hidden>Напишите ответ, чтобы открыть кадр.</p>'+
-    '<button class="primary">Получить подарок и билет</button></form>';
-  const form = body.querySelector('form');
-  form.addEventListener('submit',event => {
-    event.preventDefault();
-    const answer = new FormData(form).get('answer').trim();
-    if (!answer) {
-      form.querySelector('.error').hidden = false;
-      return;
-    }
-    const latest = readState();
-    if (latest.today === date && !latest.registered) save({...latest,registered:true});
-    claim(day,answer);
-  });
-  form.querySelector('textarea').focus();
+  if(state.gifts[date])showGift(state.gifts[date]);
+  else answerForm(date);
 }
 
-if (preview) {
-  document.querySelector('.demo-bar').hidden=false;
-  for (const date of [20,21,22,23,24,25,26,27,28,28.5]) {
-    $('demo-day').add(new Option(Math.floor(date)+' декабря · '+(date%1?'17:00':'12:00'),date));
-  }
-  $('demo-day').value='21';
-  $('demo-day').onchange=event=>{simulated=Number(event.target.value);render();};
-}
-$('hero-open').onclick=event=>{
-  const current=clock();
-  if(current.today===28) showFinal();
-  else openDay(current.today,event.currentTarget);
+$('account').onclick=async()=>{
+  if(!state.registered)return login();
+  try{apply(await api('logout',{}));}
+  catch{$('save-status').textContent='Не удалось выйти. Попробуйте ещё раз.';}
 };
-modal.addEventListener('close',()=>{
-  const card=$('cards').querySelector('[data-date="'+modal.dataset.returnDate+'"]');
-  (modal.dataset.returnHero==='true'||!card||card.disabled?$('hero-open'):card).focus();
-});
+$('hero-open').onclick=()=>state.today===28?showFinal():openDay(state.today);
 $('open-terms').onclick=()=>terms.showModal();
-$('export').onclick=()=>{
-  const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([JSON.stringify({campaign:'mshk-2026',opened:readState().opened})],{type:'application/json'}));
-  link.download='mshk-2026.json';
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-};
-$('import').onclick=()=>$('backup-file').click();
-$('backup-file').onchange=async event=>{
-  const file=event.target.files[0];
-  if(!file)return;
-  try {
-    if(file.size>4096)throw Error();
-    const backup=JSON.parse(await file.text());
-    if(backup.campaign!=='mshk-2026'||!Array.isArray(backup.opened)||backup.opened.some(date=>!days.some(day=>day.date===date)))throw Error();
-    const latest=readState();
-    const valid=backup.opened.filter(date=>date<latest.today || (date===latest.today && latest.available));
-    $('save-status').textContent='Копия загружена. Повторные билеты учтены один раз.';
-    save({...latest,opened:[...latest.opened,...valid]});
-  } catch {
-    $('save-status').textContent='Выберите файл копии билетов Киноленты 2026.';
-  }
-  event.target.value='';
-};
-window.addEventListener('storage',e=>{if(e.key===key)render();});
-function checkTime(){
-  const time=clock();
-  if(time.today!==state.today || time.available!==state.available || time.results!==state.results)render();
-}
-setInterval(checkTime,1000);
-document.addEventListener('visibilitychange',checkTime);
-render();
+$('retry').onclick=refresh;
+modal.onclose=()=>body.replaceChildren();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+setInterval(()=>{if(!document.hidden)refresh();},15000);
+refresh();
