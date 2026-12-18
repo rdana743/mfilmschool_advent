@@ -127,6 +127,27 @@ def check():
 
 def main(command):
     os.umask(0o077)
+    if command == 'ready':
+        check()
+        if not telegram() or app.config['DEV']:
+            sys.exit('Требуется AUTH_MODE=telegram без LOCAL_DEMO')
+        if not Path(app.config['DB']).is_file():
+            sys.exit('Проверьте DB_PATH. Рабочая база не найдена')
+        missing = [k for k in ('CODE_23','CODE_24','CODE_25','CODE_26','TIP_22','TIP_27','GIFT_27')
+                   if not os.getenv(k,'').strip()]
+        ids = os.getenv('ADMIN_TELEGRAM_IDS','').split(',')
+        if not all(v.strip().isdigit() and int(v.strip()) > 0 for v in ids):
+            missing.append('ADMIN_TELEGRAM_IDS')
+        with db() as c:
+            remaining = c.execute('SELECT count(*) FROM codes WHERE NOT EXISTS '
+                                  '(SELECT 1 FROM tickets WHERE personal=code)').fetchone()[0]
+        print('Остаток персональных кодов:', remaining)
+        if not remaining:
+            missing.append('коды 21 декабря')
+        if missing:
+            sys.exit('Требуется настроить: '+', '.join(missing))
+        print('Настройки Telegram, администраторов и подарков заполнены')
+        return
     init()
     if command == 'import':
         with db(True) as c:
@@ -158,7 +179,7 @@ def main(command):
         with sqlite3.connect(app.config['DB']) as src, sqlite3.connect(target) as dst:
             src.backup(dst)
     else:
-        sys.exit('check | import | worker | status | winners | retry | backup FILE')
+        sys.exit('ready | check | import | worker | status | winners | retry | backup FILE')
 
 
 if __name__ == '__main__':

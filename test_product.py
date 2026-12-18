@@ -62,11 +62,12 @@ class Product(unittest.TestCase):
         self.assertEqual(post(client,'verify',**args).status_code,400)
         return client
 
-    def test_static_only_preview(self):
+    def test_production_landing(self):
         client=app.test_client()
         root=Path(__file__).parent
-        self.assertIn('src="preview.js', (root/'index.html').read_text())
-        self.assertIn((root/'days.json').read_text().strip(), (root/'preview.js').read_text())
+        self.assertNotIn('preview.js', (root/'index.html').read_text())
+        self.assertNotIn('adventPreview', (root/'app.js').read_text())
+        self.assertNotIn('pages.js',client.get('/').get_data(as_text=True))
         for path in ['/', '/?preview=1']:
             html=client.get(path).get_data(as_text=True)
             self.assertNotIn('preview.js',html)

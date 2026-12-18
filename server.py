@@ -142,8 +142,9 @@ def home():
     html = (ROOT / ('index.html' if request.path=='/' else '_huma/admin.html')).read_text(encoding='utf-8')
     if telegram():
         html=html.replace('<html lang="ru">','<html lang="ru" data-auth="telegram">')
-        html=html.replace('Один подтверждённый адрес почты','Один аккаунт Telegram')
-    return re.sub(r'<script defer src="preview[.]js[^"]*"></script>', '',html)
+    elif request.path == '/':
+        html=html.replace(' data-auth="telegram"', '').replace('Один аккаунт Telegram','Один подтверждённый адрес почты')
+    return re.sub(r'<script src="pages[.]js[^"]*"></script>', '',html)
 
 
 @app.get('/<file>')

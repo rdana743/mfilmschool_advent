@@ -1,7 +1,6 @@
 'use strict';
-const demo=window.adventPreview;
-const tg=!!demo || document.documentElement.dataset.auth==='telegram';
-const codeLabel=demo?'Попробовать вход через Telegram':tg?'Получить код в Telegram':'Получить код на почту';
+const tg=document.documentElement.dataset.auth==='telegram';
+const codeLabel=tg?'Получить код в Telegram':'Получить код на почту';
 // Presentation only. Dates, rewards and the draw are enforced on the server.
 function dayStatus(date,today,opened) {
   return opened.includes(date)?'done':date===today?'today':date<today?'missed':'future';
@@ -14,7 +13,6 @@ const finishDate = 28;
 let state, version=0;
 
 async function api(route, payload) {
-  if(demo)return demo.api(route,payload);
   if(tg && route==='code')route='telegram/start';
   if(tg && route==='verify')route='telegram/verify';
   const res=await fetch('api/'+route,payload ? {
@@ -56,7 +54,6 @@ function render() {
   $('account').hidden=false;
   $('account').textContent=state.registered?'Выйти':tg?'Войти через Telegram':'Войти по почте';
   $('account-copy').textContent=state.registered?'Вы вошли в профиль. Билеты сохраняются автоматически.':'Уже участвовали? Войдите, чтобы увидеть свои билеты.';
-  if(demo && state.registered)$('account-copy').textContent='Тестовый профиль · '+state.email;
   $('retry').hidden=true;
   $('save-status').textContent='';
   const {today,available,opened,results} = state;
@@ -87,9 +84,7 @@ function render() {
   $('final-screen').hidden = today!==28 || !available;
   $('final-copy').textContent = results ? 'В трёх подарочных наборах — мерч МШК, подарки от партнёров и скидки на обучение.' : 'Сегодня в 16:00 мск мы проводим розыгрыш трёх подарочных наборов с мерчем МШК, подарками от партнёров и скидками на обучение.';
   $('results').hidden=!results;
-  $('draw-result').textContent = demo
-    ? winningTickets.length ? 'Пример выигрыша · ваш билет № '+winningTickets[0] : 'Получите тестовый билет, чтобы увидеть пример выигрыша.'
-    : !state.registered ? 'Войдите, чтобы узнать свой результат.'
+  $('draw-result').textContent = !state.registered ? 'Войдите, чтобы узнать свой результат.'
     : state.paused ? 'Розыгрыш отложен. О дальнейших действиях сообщит школа.'
     : !state.winners ? 'Идёт подведение итогов.'
     : winningTickets.length ? 'Ваш билет № '+winningTickets[0]+' выиграл! Мы свяжемся с вами.'
@@ -127,7 +122,7 @@ function showGift(day) {
     <p class="note">Копию подарка отправим на почту. Подарок также доступен в этом кадре.</p>
     <form method="dialog"><button class="primary">Вернуться в календарь</button></form>`;
   if(tg)body.querySelector('.note').textContent='Ваш подарок сохранён. Чтобы посмотреть его снова, откройте этот кадр.';
-  if(demo)body.querySelector('.note').textContent='Тестовый подарок. Письмо не отправляется, промокод не действует.';
+
   $('number').textContent='Ваш билет № '+day.number;
   body.querySelector('strong').textContent=day.gift;
   body.querySelector('.reward p').textContent=day.tip;
@@ -171,13 +166,6 @@ function formView(content, label, action) {
     catch(err){form.querySelector('.error').textContent=err instanceof TypeError?'Проверьте соединение и повторите попытку.':err.message;}
     finally{btn.disabled=false;}
   };
-  if(demo && form.elements.namedItem('email')){
-    form.insertAdjacentHTML('afterbegin','<p class="note">Тестовая регистрация. Укажите вымышленные данные. Они сохраняются только в этом браузере. Код появится на экране.</p>');
-    for(const [name,value] of Object.entries({email:'demo@example.test',name:'Тестовый участник',phone:'+7 000 000 00 00'})){
-      const input=form.elements.namedItem(name);
-      if(input){input.placeholder=value;input.autocomplete='off';}
-    }
-  }
   form.querySelector('textarea,input')?.focus();
   return form;
 }
@@ -212,7 +200,7 @@ async function requestCode(values,form,date){
       body.querySelector('form').requestSubmit();
     });
   $('sent').textContent='Отправляем код на '+values.email+'. Он действует 10 минут.';
-  if(tg && !demo){
+  if(tg){
     $('modal-title').textContent='Вход через Telegram';
     $('sent').textContent='Откройте бота, нажмите «Запустить» и вернитесь сюда с шестизначным кодом.';
     const link=document.createElement('a');
@@ -221,11 +209,6 @@ async function requestCode(values,form,date){
     $('sent').after(link);
     $('resend').textContent='Получить новую ссылку';
     link.focus();
-  }
-  if(demo){
-    $('modal-title').textContent='Вход через Telegram · демо';
-    $('sent').textContent='В рабочей версии код выдаёт бот МШК после нажатия «Запустить». В демо бот не подключён. Введите тестовый код '+demo.pin+'.';
-    $('resend').hidden=true;
   }
   $('change').onclick=()=>{
     if(date && values.name)answerForm(date,values.answer);
@@ -281,7 +264,7 @@ function login(date,answer){
   $('modal-label').textContent='Кинолента МШК';
   if(tg){
     $('modal-title').textContent='Вход через Telegram';
-    formView((demo?'<p><a class="primary" href="https://huma.marketing/mshk-advent/#progress">Перейти к настоящему входу через Telegram ↗</a></p><p>В демо используется один тестовый профиль на браузер.</p>':'')+'<p>Войдите с аккаунта Telegram, с которым участвовали в акции.</p><button id="new-profile" type="button" class="text-btn">Зарегистрироваться</button>',codeLabel,
+    formView('<p>Войдите с аккаунта Telegram, с которым участвовали в акции.</p><button id="new-profile" type="button" class="text-btn">Зарегистрироваться</button>',codeLabel,
       (_,form)=>requestCode({answer},form,answer?.trim()?date:null));
     $('new-profile').onclick=()=>date?answerForm(date,answer):registration();
     return;
@@ -308,12 +291,6 @@ $('hero-open').onclick=()=>state.today===28?showFinal():openDay(state.today);
 $('open-terms').onclick=()=>terms.showModal();
 $('retry').onclick=refresh;
 modal.onclose=()=>body.replaceChildren();
-if(demo){
-  document.querySelector('#terms .note').textContent=document.querySelector('#terms .note').textContent.replace('Один подтверждённый адрес почты','Один аккаунт Telegram');
-  demo.start(apply);
-}
-else {
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 setInterval(()=>{if(!document.hidden)refresh();},15000);
-}
 refresh();
