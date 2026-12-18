@@ -115,13 +115,14 @@ function setDialog(day,title) {
 }
 
 function showGift(day) {
-  setDialog(day,'Подарок открыт');
+  setDialog(day,day.pending?'Билет получен':'Подарок открыт');
   body.innerHTML=`<p id="number"></p><div class="reward"><strong></strong><p></p>
     <div class="code-row" hidden><code></code><button class="text-btn" type="button">Скопировать</button></div>
     <a hidden target="_blank" rel="noopener"></a></div>
     <p class="note">Копию подарка отправим на почту. Подарок также доступен в этом кадре.</p>
     <form method="dialog"><button class="primary">Вернуться в календарь</button></form>`;
   if(tg)body.querySelector('.note').textContent='Ваш подарок сохранён. Чтобы посмотреть его снова, откройте этот кадр.';
+  if(day.pending)body.querySelector('.note').hidden=true;
 
   $('number').textContent='Ваш билет № '+day.number;
   body.querySelector('strong').textContent=day.gift;
