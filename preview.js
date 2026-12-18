@@ -63,26 +63,6 @@ window.adventPreview = (() => {
     catch{if(storageWarning)storageWarning.hidden=false;}
   }
   const discount=n=>n>=6?10:n>=3?5:0;
-  function winners(){
-    if(data.slot!=='28-16')return [];
-    const pool=data.users.flatMap(u=>u.tickets.map(t=>({id:u.id,name:u.name,email:u.email,phone:u.phone,number:t.number})));
-    const selected=[];
-    // Stable illustrative selection, separate from the server draw.
-    for(const entry of pool){
-      if(!selected.some(w=>w.id===entry.id))selected.push(entry);
-      if(selected.length===3)return selected;
-    }
-    return [];
-  }
-  function report({q,page}){
-    data=load();
-    const matches=data.users.slice().reverse().filter(u=>[u.name,u.email,u.phone,...u.tickets.flatMap(t=>[t.answer,t.number])].join(' ').toLowerCase().includes(q.trim().toLowerCase()));
-    const rows=matches.slice((page-1)*25,page*25).map(u=>({...u,discount:discount(u.tickets.length)}));
-    return {rows,matched:matches.length,total:data.users.length,active:data.users.filter(u=>u.tickets.length).length,
-      tickets:data.users.reduce((n,u)=>n+u.tickets.length,0),questions:Object.fromEntries(fixtures.map(d=>[d.date,d.question])),
-      winners:winners(),due:data.slot==='28-16'};
-  }
-  if(!select)return {report,key};
   for(const slot of slots){
     const [day,hour]=slot.split('-');
     select.add(new Option(day+' декабря · '+hour+':00',slot));
@@ -103,7 +83,7 @@ window.adventPreview = (() => {
     const user=currentUser();
     const tickets=(user?.tickets||[]).filter(t=>t.day<today||(t.day===today&&available));
     const opened=tickets.map(t=>t.day);
-    const numbers=winners().map(w=>w.number);
+    const numbers=results && tickets.length?[tickets[0].number]:[];
     return {today,available,results,opened,registered:!!user,profile:user?.id,email:user?.email,
       gifts:Object.fromEntries(tickets.map(t=>[t.day,gift(t)])),
       question:available?fixtures.find(d=>d.date===today)?.question:null,

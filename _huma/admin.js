@@ -1,6 +1,5 @@
 'use strict';
 const byId=id=>document.getElementById(id);
-const demo=window.adventPreview;
 const tg=document.documentElement.dataset.auth==='telegram';
 const bot=document.createElement('a');
 bot.target='_blank';bot.rel='noopener noreferrer';bot.textContent='Открыть бота МШК ↗';bot.hidden=true;
@@ -37,7 +36,6 @@ function reset(){
   auth.querySelector('.primary').textContent=tg?'Получить код в Telegram':'Получить код';
 }
 async function request(route,payload={}){
-  if(demo)return demo.report(payload);
   let path='api/admin/'+route;
   if(tg && route==='code'){path='api/telegram/start';payload={admin:true};}
   if(tg && route==='verify')path='api/telegram/verify';
@@ -48,9 +46,9 @@ async function request(route,payload={}){
   return data;
 }
 function render(data){
-  auth.hidden=true;dashboard.hidden=false;byId('logout').hidden=!!demo;
+  auth.hidden=true;dashboard.hidden=false;byId('logout').hidden=false;
   for(const id of ['total','active','tickets'])byId(id).textContent=data[id];
-  byId('result').textContent=data.winners.length?(demo?'Пример результатов на тестовых профилях.':'Проведён '+date(data.drawn)+' мск'):
+  byId('result').textContent=data.winners.length?('Проведён '+date(data.drawn)+' мск'):
     data.due?'Для выбора победителей нужны три разных участника с билетами. Если они уже есть, обновите страницу через минуту.':'Розыгрыш ещё не проводился.';
   byId('winners').replaceChildren();
   for(const w of data.winners){
@@ -124,9 +122,7 @@ search.onsubmit=e=>{e.preventDefault();q=search.querySelector('input').value;pag
 byId('refresh').onclick=load;
 byId('prev').onclick=()=>{page--;load();};
 byId('next').onclick=()=>{page++;load();};
-byId('demo').hidden=!demo;
-if(demo)addEventListener('storage',e=>{if(e.key===demo.key)load();});
-else {
+{
   addEventListener('pagehide',clear);
   addEventListener('pageshow',e=>{if(e.persisted)load();});
   setInterval(()=>{if(!dashboard.hidden)load();},60000);

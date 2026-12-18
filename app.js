@@ -87,13 +87,13 @@ function render() {
   $('final-screen').hidden = today!==28 || !available;
   $('final-copy').textContent = results ? 'В трёх подарочных наборах — мерч МШК, подарки от партнёров и скидки на обучение.' : 'Сегодня в 16:00 мск мы проводим розыгрыш трёх подарочных наборов с мерчем МШК, подарками от партнёров и скидками на обучение.';
   $('results').hidden=!results;
-  $('draw-result').textContent=results && winningTickets.length===3 && new Set(winningTickets).size===3
-    ? 'Выигравшие билеты — '+winningTickets.join(', ')
-    : state.paused?'Для розыгрыша не набралось трёх участников. О дальнейших действиях сообщит школа.':'Идёт подведение итогов. Здесь появятся номера трёх выигравших билетов.';
-  if(demo && results)$('draw-result').textContent=winningTickets.length?'Пример итогов — '+winningTickets.join(', '):'Чтобы увидеть пример итогов, зарегистрируйте три тестовых профиля с билетами.';
-  if(!demo && winningTickets.some(n=>Object.values(state.gifts).some(g=>g.number===n))) {
-    $('draw-result').textContent+=' Поздравляем, ваш билет выиграл! Мы свяжемся с вами.';
-  }
+  $('draw-result').textContent = demo
+    ? winningTickets.length ? 'Пример выигрыша · ваш билет № '+winningTickets[0] : 'Получите тестовый билет, чтобы увидеть пример выигрыша.'
+    : !state.registered ? 'Войдите, чтобы узнать свой результат.'
+    : state.paused ? 'Розыгрыш отложен. О дальнейших действиях сообщит школа.'
+    : !state.winners ? 'Идёт подведение итогов.'
+    : winningTickets.length ? 'Ваш билет № '+winningTickets[0]+' выиграл! Мы свяжемся с вами.'
+    : opened.length ? 'В этот раз ваши билеты не выиграли. Спасибо за участие!' : 'У вас нет билетов на розыгрыш.';
   const count=opened.length;
   $('nav-count').textContent=count;
   $('count').textContent=count+' / 7';

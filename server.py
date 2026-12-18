@@ -97,7 +97,7 @@ def state(c, u):
     paused = bool(data['results'] and not result and c.execute('SELECT count(DISTINCT uid) FROM tickets').fetchone()[0]<3)
     return dict(data, paused=paused, profile=secret('user:'+str(u['id'])) if u else None, question=day and day['question'], registered=bool(u), gifts=gifts,
                 opened=list(gifts), discount=discount(len(gifts)),
-                winners=json.loads(result[0]) if result else None)
+                winners=[g['number'] for g in gifts.values() if g['number'] in json.loads(result[0])] if result else None)
 
 
 @app.before_request
@@ -110,7 +110,13 @@ def guard():
             return
         if telegram() and request.path in ('/api/code','/api/verify','/api/admin/code','/api/admin/verify'):
             abort(404)
-        if not app.config['ORIGIN'] or request.headers.get('Origin') != app.config['ORIGIN']:
+        origin = request.headers.get('Origin')
+        staff = app.config['ORIGIN']
+        public = os.getenv('LANDING_ORIGIN') or staff
+        if not origin or origin not in (staff, public):
+            abort(403)
+        if origin != staff and (request.path.startswith('/api/admin/') or
+                                request.path not in ('/api/claim','/api/logout','/api/telegram/start','/api/telegram/verify','/api/code','/api/verify')):
             abort(403)
         if not request.is_json or not isinstance(request.get_json(silent=True), dict):
             abort(400)
@@ -133,7 +139,7 @@ def error(e):
 @app.get('/admin')
 @app.get('/admin.html')
 def home():
-    html = (ROOT / ('index.html' if request.path=='/' else 'admin.html')).read_text(encoding='utf-8')
+    html = (ROOT / ('index.html' if request.path=='/' else '_huma/admin.html')).read_text(encoding='utf-8')
     if telegram():
         html=html.replace('<html lang="ru">','<html lang="ru" data-auth="telegram">')
         html=html.replace('Один подтверждённый адрес почты','Один аккаунт Telegram')
@@ -145,7 +151,7 @@ def asset(file):
     if file not in {'admin.js', 'admin.css', 'app.js', 'style.css', 'mshk.svg', 'advent.ics', 'restore.jpg'} and not re.fullmatch(
             r'(?:MULLER(?:BLACK|BOLD|REGULAR)\.OTF|(?:alpina|aone|engineer|holy|kinopoisk|ornament|skuratov|soundtrack)\.png)', file):
         abort(404)
-    return send_from_directory(ROOT, file, mimetype='text/javascript' if file.endswith('.js') else None)
+    return send_from_directory(ROOT / '_huma' if file.startswith('admin.') else ROOT, file, mimetype='text/javascript' if file.endswith('.js') else None)
 
 
 @app.get('/api/state')
@@ -355,6 +361,8 @@ def telegram_start():
         abort(404)
     ip=secret(request.remote_addr or 'local')
     admin=request.json.get('admin') is True
+    if admin and request.headers.get('Origin') != app.config['ORIGIN']:
+        abort(403)
     with db(True) as c:
         c.execute('DELETE FROM telegram_codes WHERE created<=?',(now()-600,))
         if c.execute('SELECT count(*) FROM telegram_codes WHERE ip=?',(ip,)).fetchone()[0]>=100:
@@ -409,6 +417,8 @@ def telegram_verify():
         uid=row['telegram_id']
         sid=secrets.token_urlsafe(32)
         if row['admin']:
+            if request.headers.get('Origin') != app.config['ORIGIN']:
+                abort(403)
             if not allowed(uid):
                 abort(403)
             cookie,life=ADMIN_COOKIE,3600

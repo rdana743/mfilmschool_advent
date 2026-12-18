@@ -1,0 +1,9 @@
+exclude:
+  - mshk-landing.zip
+  - _huma
+  - deploy
+  - "*.py"
+  - schema.sql
+  - requirements.txt
+  - README.md
+  - days.json

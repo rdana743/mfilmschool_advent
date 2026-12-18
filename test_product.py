@@ -76,6 +76,17 @@ class Product(unittest.TestCase):
             self.assertEqual(js.status_code,200)
         self.assertEqual(client.get('/api/state').json['opened'],[])
 
+    @patch.dict(os.environ, {'LANDING_ORIGIN':'https://school.test','AUTH_MODE':'telegram'})
+    def test_public_origin(self):
+        client=app.test_client()
+        headers={'Origin':'https://school.test'}
+        for route in ['admin/report','telegram/start']:
+            self.assertEqual(client.post('/api/'+route,json={'admin':True},headers=headers).status_code,403)
+        self.assertEqual(client.post('/api/telegram/start',json={},headers=headers).status_code,200)
+        self.assertNotIn('admin.html',client.get('/').get_data(as_text=True))
+        with client.get('/admin.js') as asset:
+            self.assertEqual(asset.status_code,200)
+
     def test_admin_access(self):
         client=app.test_client()
         self.assertNotIn('preview.js',client.get('/admin').get_data(as_text=True))
@@ -229,15 +240,21 @@ class Product(unittest.TestCase):
         with ThreadPoolExecutor(5) as pool:
             list(pool.map(lambda _:manage.draw(),range(8)))
         result=app.test_client().get('/api/state').json
-        self.assertEqual(len(result['winners']),3)
+        self.assertEqual(result['winners'],[])
+        winners=[]
+        for client in users:
+            personal=client.get('/api/state').json
+            self.assertTrue(set(personal['winners']) <= {g['number'] for g in personal['gifts'].values()})
+            winners.extend(personal['winners'])
+        self.assertEqual(len(winners),3)
         self.assertFalse(result['gifts'])
         with db() as c:
-            self.assertEqual(c.execute('SELECT count(DISTINCT uid) FROM tickets WHERE number IN (?,?,?)',result['winners']).fetchone()[0],3)
+            self.assertEqual(c.execute('SELECT count(DISTINCT uid) FROM tickets WHERE number IN (?,?,?)',winners).fetchone()[0],3)
             self.assertEqual(c.execute("SELECT count(*) FROM mail WHERE id LIKE 'winner:%'").fetchone()[0],3)
             self.assertEqual(c.execute('SELECT total FROM draw').fetchone()[0],17)
         manage.main('winners')
         manage.draw()
-        self.assertEqual(result['winners'],users[1].get('/api/state').json['winners'])
+        self.assertEqual(winners, [n for client in users for n in client.get('/api/state').json['winners']])
 
 
 def manage_cookie():

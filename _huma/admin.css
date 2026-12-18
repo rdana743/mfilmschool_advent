@@ -22,7 +22,7 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
 h2{font-size:22px}
 h2 span,.head,#found,small{font-size:14px;color:#c0c0c0;font-weight:400}
 h2 span{margin-left:10px}
-#demo,.draw,#auth{background:#222;padding:20px;border-left:3px solid #3aaded;margin-bottom:24px}
+.draw,#auth{background:#222;padding:20px;border-left:3px solid #3aaded;margin-bottom:24px}
 #message:not(:empty){margin-bottom:20px;color:#ffad84}
 #auth{max-width:480px;margin:6vh auto;padding:28px}
 #auth h1{font-size:34px}
