@@ -1,7 +1,7 @@
 'use strict';
 const demo=window.adventPreview;
-const tg=document.documentElement.dataset.auth==='telegram';
-const codeLabel=tg?'Получить код в Telegram':demo?'Получить тестовый код':'Получить код на почту';
+const tg=!!demo || document.documentElement.dataset.auth==='telegram';
+const codeLabel=demo?'Попробовать вход через Telegram':tg?'Получить код в Telegram':'Получить код на почту';
 // Presentation only. Dates, rewards and the draw are enforced on the server.
 function dayStatus(date,today,opened) {
   return opened.includes(date)?'done':date===today?'today':date<today?'missed':'future';
@@ -153,6 +153,7 @@ const signup=`<div class="sample-fields">
   <label>ФИО<input name="name" autocomplete="name" minlength="2" maxlength="120" required></label>
   <label>Телефон<input type="tel" name="phone" autocomplete="tel" maxlength="32" required></label>
   ${emailField}</div>
+  ${tg?'<p class="note">Почта и телефон нужны для связи. Вход — через Telegram-бота МШК.</p>':''}
   <label class="checks"><input name="consent" type="checkbox" required><span>Принимаю <button type="button" class="text-btn" id="read-terms">правила акции</button> и согласен на <a href="https://moscowfilmschool.ru/privacy-policy/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
   <label class="checks"><input name="marketing" type="checkbox">Хочу получать рассылку Московской школы кино</label>`;
 
@@ -211,7 +212,7 @@ async function requestCode(values,form,date){
       body.querySelector('form').requestSubmit();
     });
   $('sent').textContent='Отправляем код на '+values.email+'. Он действует 10 минут.';
-  if(tg){
+  if(tg && !demo){
     $('modal-title').textContent='Вход через Telegram';
     $('sent').textContent='Откройте бота, нажмите «Запустить» и вернитесь сюда с шестизначным кодом.';
     const link=document.createElement('a');
@@ -222,8 +223,8 @@ async function requestCode(values,form,date){
     link.focus();
   }
   if(demo){
-    $('modal-title').textContent='Тестовый вход';
-    $('sent').textContent='Введите код '+demo.pin+'. Письмо не отправляется.';
+    $('modal-title').textContent='Вход через Telegram · демо';
+    $('sent').textContent='В рабочей версии код выдаёт бот МШК после нажатия «Запустить». В демо бот не подключён. Введите тестовый код '+demo.pin+'.';
     $('resend').hidden=true;
   }
   $('change').onclick=()=>{
@@ -280,7 +281,7 @@ function login(date,answer){
   $('modal-label').textContent='Кинолента МШК';
   if(tg){
     $('modal-title').textContent='Вход через Telegram';
-    formView('<p>Войдите с аккаунта Telegram, с которым участвовали в акции.</p><button id="new-profile" type="button" class="text-btn">Зарегистрироваться</button>',codeLabel,
+    formView((demo?'<p><a class="primary" href="https://huma.marketing/mshk-advent/#progress">Перейти к настоящему входу через Telegram ↗</a></p><p>В демо используется один тестовый профиль на браузер.</p>':'')+'<p>Войдите с аккаунта Telegram, с которым участвовали в акции.</p><button id="new-profile" type="button" class="text-btn">Зарегистрироваться</button>',codeLabel,
       (_,form)=>requestCode({answer},form,answer?.trim()?date:null));
     $('new-profile').onclick=()=>date?answerForm(date,answer):registration();
     return;
@@ -307,7 +308,10 @@ $('hero-open').onclick=()=>state.today===28?showFinal():openDay(state.today);
 $('open-terms').onclick=()=>terms.showModal();
 $('retry').onclick=refresh;
 modal.onclose=()=>body.replaceChildren();
-if(demo)demo.start(apply);
+if(demo){
+  document.querySelector('#terms .note').textContent=document.querySelector('#terms .note').textContent.replace('Один подтверждённый адрес почты','Один аккаунт Telegram');
+  demo.start(apply);
+}
 else {
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 setInterval(()=>{if(!document.hidden)refresh();},15000);

@@ -48,7 +48,7 @@ window.adventPreview = (() => {
   }
 ];
   const pin='123456';
-  const key='mshk:static:2026:profiles';
+  const key='mshk:static:2026:telegram-demo';
   const select=document.getElementById('demo-day');
   const storageWarning=document.getElementById('memory-only');
   const slots=['20-12','21-11','21-12','22-12','23-12','24-12','25-12','26-12','27-12','28-12','28-16'];
@@ -91,13 +91,13 @@ window.adventPreview = (() => {
   }
   function api(route,payload){
     if(route==='state')return snapshot();
-    if(route==='code')return {challenge:payload.email.trim().toLowerCase()};
+    if(route==='code')return {challenge:'demo-telegram'};
     if(route==='verify'){
       if(payload.pin!==pin)throw Error('Для предпросмотра введите '+pin+'.');
-      let user=data.users.find(u=>u.email===payload.challenge);
+      let user=data.users[0];
       if(!user){
         if(!payload.consent||!payload.name)throw Error('Такого профиля нет. Сначала зарегистрируйтесь.');
-        user={id:data.users.length+1,name:payload.name.trim(),phone:payload.phone,email:payload.challenge,
+        user={id:data.users.length+1,name:payload.name.trim(),phone:payload.phone,email:payload.email.trim(),
           marketing:payload.marketing,created:now(),tickets:[]};
         data.users.push(user);
       }
