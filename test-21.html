@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru" data-auth="telegram">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Кинолента 2026 — семь дней кино с Московской школой кино. Кадры, подарки и розыгрыш трёх наборов 28 декабря.">
+<meta name="theme-color" content="#10100f">
+<title>Тест · Кинолента 2026 — Адвент Московской школы кино</title>
+<link rel="stylesheet" href="style.css?v=live4">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<style>#account,#register{display:none!important}</style>
+</head>
+<body>
+<a class="skip" href="#calendar">Перейти к календарю</a>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="https://moscowfilmschool.ru/" aria-label="Московская школа кино"><img src="mshk.svg" alt=""></a>
+    <nav aria-label="Разделы"><a href="#calendar">Календарь</a><a href="#rules">Как участвовать</a><a href="#prizes">Финал</a></nav>
+    <div class="auth-nav"><button class="text-btn" id="register" hidden>Зарегистрироваться</button>
+    <a class="ticket-link" href="#progress">Мои билеты <b id="nav-count">0</b></a></div>
+  </div>
+</header>
+<main>
+  <div class="contact-sheet">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <p class="eyebrow hero-date">Адвент Московской школы кино <span>21–28 декабря</span></p>
+        <h1 id="hero-title">Кинолента <em>2026</em></h1>
+        <p class="hero-subtitle">Семь дней кино</p>
+        <p class="hero-copy">С 21 по 27 декабря отвечайте на вопросы о кино и забирайте подарки. Каждый ответ даёт билет на розыгрыш 28 декабря.</p>
+      </div>
+    </section>
+    <section class="calendar" id="calendar" aria-labelledby="calendar-title">
+      <div class="wrap film-guide"><p>Тест 21 декабря · Ответ не сохраняется. Обновите страницу для повтора.</p>
+        <h2 class="visually-hidden" id="calendar-title">Календарь на декабрь</h2>
+        <div><button id="hero-open" class="primary" type="button" disabled>Загружаем календарь…</button></div>
+        <div class="remind">Каждый день в 12:00 мск <a href="advent.ics" download="Кинолента.ics">Напомнить мне</a></div>
+      </div>
+      <div class="filmstrip" id="filmstrip">
+        <div id="cards" class="film-rows"></div>
+      </div>
+      <div class="wrap calendar-end">
+      <section id="final-screen" hidden tabindex="-1">
+        <p class="eyebrow">28 декабря · Международный день кино</p>
+        <h2>С Днём кино!</h2>
+        <p id="final-copy"></p>
+        <a class="primary" href="https://disk.360.yandex.ru/i/4kZ6kxWuTIwtog" target="_blank" rel="noopener">Смотреть поздравление</a>
+        <p>Всеволод Коршунов, куратор программы «Практическая кинокритика» МШК</p>
+        <div id="results" hidden><h3>Итоги розыгрыша</h3><div id="draw-result" role="status"></div></div>
+      </section>
+      <div class="progress" id="progress">
+        <div class="progress-ticket">
+          <div><h3>Ваши билеты</h3><p id="ticket-copy">Первый билет ждёт в сегодняшнем кадре.</p></div>
+          <div class="count" id="count" aria-live="polite">0 <small>/ 7</small></div>
+          <div class="meter" id="meter" aria-hidden="true"></div>
+        </div>
+        <div class="discounts">
+          <h3>Скидка на обучение <span id="discount"></span></h3>
+          <p id="discount-copy" aria-live="polite"></p>
+          <div class="tiers"><span id="tier-three">3 билета <b>5%</b></span><span id="tier-six">6 билетов <b>10%</b></span></div>
+          <small>Скидки не суммируются</small>
+        </div>
+      </div>
+      <div class="account">
+        <p id="account-copy">Загружаем билеты…</p>
+        <button class="text-btn" id="account" hidden>Войти через Telegram</button>
+        <button class="text-btn" id="retry" hidden>Попробовать снова</button>
+      </div>
+      <p role="status" id="save-status"></p>
+      </div>
+    </section>
+  </div>
+    <section class="rules" id="rules" aria-labelledby="rules-title">
+    <div class="wrap section">
+      <h2 class="section-title" id="rules-title">Как это работает</h2>
+      <div class="steps">
+        <article><h3>Откройте кадр</h3><p>С 21 по 27 декабря в 12:00 мск открывается новый кадр. Ответьте до полуночи.</p></article>
+        <article><h3>Ответьте на вопрос</h3><p>Все вопросы о кино. Заполните форму при первом участии, дальше нужен только ответ.</p></article>
+        <article><h3>Заберите подарок</h3><p>Промокод, скидка или другой подарок появится в кадре. К подарку можно вернуться через открытый кадр.</p></article>
+        <article><h3>Участвуйте в финале</h3><p>За каждый день участия начисляется один билет. Чем больше билетов, тем выше шанс на выигрыш.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="prizes" id="prizes" aria-labelledby="prizes-title">
+    <div class="wrap prize-layout">
+      <div><p class="eyebrow">28 декабря · 16:00 мск</p><h2 class="section-title" id="prizes-title">Три подарочных набора</h2></div>
+      <div class="prize-copy"><p>В каждом наборе — мерч МШК, подарки партнёров и скидки на обучение.</p>
+      <p>Случайным образом выберем три билета. Один участник может выиграть один набор. Итоги появятся в кадре 28 декабря.</p></div>
+    </div>
+  </section>
+  <section class="kinotop" aria-labelledby="kinotop-title">
+    <div class="wrap top-layout">
+      <p class="eyebrow">После праздников</p>
+      <h2 id="kinotop-title">Кинотоп <em>МШК 2026</em></h2>
+      <p>В январе соберём из ваших ответов рейтинг любимых фильмов года.</p>
+    </div>
+  </section>
+  <section class="school" id="school" aria-labelledby="school-title">
+    <div class="wrap section">
+      <div class="section-head">
+        <div><p class="eyebrow accent">Московская школа кино</p><h2 id="school-title">Снимайте своё кино</h2></div>
+        <p>Программы, которые стартуют в 2027 году. Выберите направление и подайте заявку на сайте МШК.</p>
+      </div>
+      <div class="programs">
+        <article><p class="eyebrow">Февраль · Онлайн и очно</p><h3>Продюсер как владелец проекта</h3><a href="https://moscowfilmschool.ru/courses/prodyuser-kak-vladelec/" aria-label="Подать заявку на программу «Продюсер как владелец проекта»">Подать заявку</a></article>
+        <article><p class="eyebrow">1 марта · Онлайн</p><h3>Современное кино</h3><a href="https://moscowfilmschool.ru/courses/sovremennoe-kino-special/" aria-label="Подать заявку на программу «Современное кино»">Подать заявку</a></article>
+        <article><p class="eyebrow">29 марта · Онлайн</p><h3>Сценарист сериала</h3><a href="https://moscowfilmschool.ru/courses/stsenarist-seriala/" aria-label="Подать заявку на программу «Сценарист сериала»">Подать заявку</a></article>
+      </div>
+      <a class="all-courses" href="https://moscowfilmschool.ru/courses/">Все программы МШК</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="partners" aria-labelledby="partners-title">
+      <h2 class="eyebrow" id="partners-title">Партнёры адвента</h2>
+      <ul>
+        <li><img src="kinopoisk.png" alt="Кинопоиск"></li>
+        <li><img src="aone.png" alt="A-ONE"></li>
+        <li><img src="skuratov.png" alt="Скуратов"></li>
+        <li><img src="alpina.png" alt="Альпина нон-фикшн"></li>
+        <li><img src="ornament.png" alt="ORNAMENT"></li>
+        <li><img src="engineer.png" alt="Глазами инженера"></li>
+        <li><img src="holy.png" alt="Holy Corn"></li>
+        <li><img src="restore.jpg" alt="restore:"></li>
+      </ul>
+    </div>
+    <div class="footer-nav">
+      <a class="brand" href="https://moscowfilmschool.ru/" aria-label="Московская школа кино"><img src="mshk.svg" alt=""></a>
+      <button class="text-btn" id="open-terms" type="button">Правила акции</button>
+      <a href="https://moscowfilmschool.ru/privacy-policy/">Политика конфиденциальности</a>
+      <a href="https://moscowfilmschool.ru/contacts/">Контакты</a>
+    </div>
+  </div>
+</footer>
+<dialog id="modal" aria-labelledby="modal-title">
+  <div class="dialog-inner">
+    <form method="dialog" class="close-form"><button class="close" aria-label="Закрыть">×</button></form>
+    <p class="eyebrow accent" id="modal-label"></p><h2 id="modal-title"></h2><div id="modal-body"></div>
+  </div>
+</dialog>
+<dialog id="terms" aria-labelledby="terms-title">
+  <div class="dialog-inner">
+    <form method="dialog" class="close-form"><button class="close" aria-label="Закрыть правила">×</button></form>
+    <p class="eyebrow accent">Кинолента 2026</p><h2 id="terms-title">Правила акции</h2>
+    <ul class="terms-list">
+      <li>Участие открыто с 21 по 27 декабря. Кадр доступен с 12:00 до конца дня по московскому времени.</li>
+      <li>При первом участии нужна регистрация. За ответ на вопрос текущего дня начисляется один билет и открывается подарок. Пропущенный день засчитать позднее нельзя.</li>
+      <li>28 декабря случайным образом выбираются три билета. После выигрыша остальные билеты участника исключаются из розыгрыша. Один участник может выиграть один набор.</li>
+    </ul>
+    <p class="note">Один аккаунт Telegram — один профиль. Если участников меньше трёх, автоматический розыгрыш приостанавливается.</p>
+  </div>
+</dialog>
+<script>
+'use strict';
+const tg=document.documentElement.dataset.auth==='telegram';
+const codeLabel=tg?'Получить код в Telegram':'Получить код на почту';
+// Presentation only. Dates, rewards and the draw are enforced on the server.
+function dayStatus(date,today,opened) {
+  return opened.includes(date)?'done':date===today?'today':date<today?'missed':'future';
+}
+
+const $ = id => document.getElementById(id);
+const modal = $('modal'), body = $('modal-body'), terms = $('terms');
+const days = Array.from({length:7},(_,i)=>({date:21+i}));
+const finishDate = 28;
+let state, version=0;
+
+const sample = {today:21, available:true, registered:true, opened:[], gifts:{}, discount:0,
+  question:'Каким фильмам и сериалам вы поставили в этом году 10 на Кинопоиске?'};
+async function api(route, payload){
+  if(route==='state')return sample;
+  if(route!=='claim'||payload.day!==21||!payload.answer.trim())throw Error('Доступен только первый кадр.');
+  sample.opened=[21];
+  sample.gifts[21]={date:21,number:'ТЕСТ-21',gift:'Три месяца мультиподписки Яндекс Плюс',
+    tip:'Пример подарка. Тестовый билет не участвует в розыгрыше. Промокод не выдаётся.'};
+  return sample;
+}
+
+function apply(data) {
+  version++;
+  if(state?.registered && state.profile!==data.profile && modal.open) modal.close();
+  state=data;
+  render();
+}
+
+async function refresh(){
+  const start=version;
+  try {
+    const data=await api('state');
+    if(start!==version) return;
+    if(JSON.stringify(data)!==JSON.stringify(state)) apply(data);
+    $('retry').hidden=true;
+    $('save-status').textContent='';
+  } catch {
+    if(!state){
+      $('hero-open').textContent='Календарь временно недоступен';
+      $('account-copy').textContent='Не удалось загрузить билеты.';
+    }
+    $('save-status').textContent='Не удалось обновить календарь. Проверьте соединение.';
+    $('retry').hidden=false;
+  }
+}
+
+function render() {
+  const winningTickets = state.winners || [];
+  $('register').hidden=state.registered;
+  $('account').hidden=false;
+  $('account').textContent=state.registered?'Выйти':tg?'Войти через Telegram':'Войти по почте';
+  $('account-copy').textContent=state.registered?'Вы вошли в профиль. Билеты сохраняются автоматически.':'Уже участвовали? Войдите, чтобы увидеть свои билеты.';
+  $('retry').hidden=true;
+  $('save-status').textContent='';
+  const {today,available,opened,results} = state;
+  const active = available && today>=21;
+  const statuses = {today:'Открыть',done:'Мой подарок',missed:'День прошёл',future:'Закрыт'};
+  const frames = [...days,{date:finishDate}].map(({date})=>{
+    const final = date===finishDate;
+    const status = date===today && !available && !opened.includes(date) ? 'future' : dayStatus(date,today,opened);
+    const card = document.createElement('button');
+    card.className = 'card '+status+(final?' finale':'');
+    card.dataset.date = date;
+    card.disabled = status==='future' || status==='missed';
+    const label = final ? (results?'Итоги':'Поздравление') : statuses[status];
+    card.innerHTML = '<strong>'+date+'</strong><span>декабря</span><small>'+label+'</small>';
+    card.setAttribute('aria-label',date+' декабря. '+label);
+    card.onclick = ()=>final ? showFinal() : openDay(date,card);
+    return card;
+  });
+  $('cards').replaceChildren(...[0,4].map(i=>{
+    const row=document.createElement('div');
+    row.className='film-row';
+    row.append(...frames.slice(i,i+4));
+    return row;
+  }));
+  $('hero-open').textContent = !active ? (today<21?'Первый кадр 21 декабря':'Сегодня с 12:00 мск') :
+    today===28 ? 'Открыть финал' : opened.includes(today)?'Посмотреть подарок дня':'Открыть сегодняшний кадр';
+  $('hero-open').disabled = !active;
+  $('final-screen').hidden = today!==28 || !available;
+  $('final-copy').textContent = results ? 'В трёх подарочных наборах — мерч МШК, подарки от партнёров и скидки на обучение.' : 'Сегодня в 16:00 мск мы проводим розыгрыш трёх подарочных наборов с мерчем МШК, подарками от партнёров и скидками на обучение.';
+  $('results').hidden=!results;
+  $('draw-result').textContent = !state.registered ? 'Войдите, чтобы узнать свой результат.'
+    : state.paused ? 'Розыгрыш отложен. О дальнейших действиях сообщит школа.'
+    : !state.winners ? 'Идёт подведение итогов.'
+    : winningTickets.length ? 'Ваш билет № '+winningTickets[0]+' выиграл! Мы свяжемся с вами.'
+    : opened.length ? 'В этот раз ваши билеты не выиграли. Спасибо за участие!' : 'У вас нет билетов на розыгрыш.';
+  const count=opened.length;
+  $('nav-count').textContent=count;
+  $('count').textContent=count+' / 7';
+  $('ticket-copy').textContent=count?Object.values(state.gifts).map(g=>'№ '+g.number).join(' · '):'Один ответ — один билет.';
+  $('meter').replaceChildren(...days.map((day,i)=>{
+    const step=document.createElement('span');
+    step.classList.toggle('filled',i<count);
+    return step;
+  }));
+  $('discount').textContent=state.discount+'%';
+  $('tier-three').classList.toggle('active',count>=3);
+  $('tier-six').classList.toggle('active',count>=6);
+  const left=count<3?3-count:6-count;
+  $('discount-copy').textContent=count>=6?'Вы открыли максимальную скидку!':'Ещё '+left+(left===1?' билет':' билета')+' до скидки '+(count<3?'5%':'10%');
+}
+
+function showFinal() {
+  if (!$('final-screen').hidden) $('final-screen').focus();
+}
+
+function setDialog(day,title) {
+  $('modal-label').textContent = day.date+' декабря · Тест';
+  $('modal-title').textContent = title;
+}
+
+function showGift(day) {
+  setDialog(day,day.pending?'Билет получен':'Подарок открыт');
+  body.innerHTML=`<p id="number"></p><div class="reward"><strong></strong><p></p>
+    <div class="code-row" hidden><code></code><button class="text-btn" type="button">Скопировать</button></div>
+    <a hidden target="_blank" rel="noopener"></a></div>
+    <p class="note">Копию подарка отправим на почту. Подарок также доступен в этом кадре.</p>
+    <form method="dialog"><button class="primary">Вернуться в календарь</button></form>`;
+  if(tg)body.querySelector('.note').textContent='Обновите страницу, чтобы повторить тест.';
+  if(day.pending)body.querySelector('.note').hidden=true;
+
+  $('number').textContent='Ваш билет № '+day.number;
+  body.querySelector('strong').textContent=day.gift;
+  body.querySelector('.reward p').textContent=day.tip;
+  if(day.code){
+    const row=body.querySelector('.code-row');
+    row.hidden=false;
+    row.querySelector('code').textContent=day.code;
+    row.querySelector('button').onclick=async e=>{
+      const btn=e.currentTarget;
+      try{await navigator.clipboard.writeText(day.code);btn.textContent='Скопировано';}
+      catch{btn.textContent='Выделите код и скопируйте вручную';}
+    };
+  }
+  if(day.href){
+    const link=body.querySelector('a');
+    link.href=day.href;link.textContent=day.link;link.hidden=false;
+  }
+  body.querySelector('.primary').focus();
+}
+
+function formView(content, label, action) {
+  body.innerHTML='<form class="form-stack">'+content+'<p class="error" role="alert"></p><button class="primary">'+label+'</button></form>';
+  const form=body.querySelector('form');
+  const btn=form.querySelector('button.primary');
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(btn.disabled)return;
+    const values=Object.fromEntries(new FormData(form));
+    btn.disabled=true;
+    form.querySelector('.error').textContent='';
+    try {await action(values,form);}
+    catch(err){form.querySelector('.error').textContent=err instanceof TypeError?'Проверьте соединение и повторите попытку.':err.message;}
+    finally{btn.disabled=false;}
+  };
+  form.querySelector('textarea,input')?.focus();
+  return form;
+}
+
+async function submitAnswer(day,answer,form){
+  const next=await api('claim',{day,answer,profile:form.dataset.profile});
+  apply(next);
+  if(form.isConnected && modal.open)showGift(next.gifts[day]);
+}
+
+function answerForm(date){
+  setDialog({date},'Кадр дня');
+  const form=formView('<label class="question"><span></span><textarea name="answer" required maxlength="500" placeholder="Ваш ответ"></textarea></label>',
+    'Получить подарок и билет',({answer},current)=>submitAnswer(date,answer,current));
+  form.querySelector('span').textContent=sample.question;
+}
+function openDay(date){
+  if(!state.gifts[date]&&(!state.available||state.today!==date))return;
+  modal.showModal();
+  if(state.gifts[date])showGift(state.gifts[date]);
+  else answerForm(date);
+}
+
+$('hero-open').onclick=()=>state.today===28?showFinal():openDay(state.today);
+$('open-terms').onclick=()=>terms.showModal();
+$('retry').onclick=refresh;
+modal.onclose=()=>body.replaceChildren();
+apply(sample);
+$('account-copy').textContent='Тестовый профиль · Для повтора обновите страницу.';
+openDay(21);
+
+</script></body>
+</html>
