@@ -62,6 +62,20 @@ class Product(unittest.TestCase):
         self.assertEqual(post(client,'verify',**args).status_code,400)
         return client
 
+    def test_static_only_preview(self):
+        client=app.test_client()
+        root=Path(__file__).parent
+        self.assertIn('src="preview.js"', (root/'index.html').read_text())
+        self.assertIn((root/'days.json').read_text().strip(), (root/'preview.js').read_text())
+        for path in ['/', '/?preview=1']:
+            html=client.get(path).get_data(as_text=True)
+            self.assertNotIn('preview.js',html)
+            self.assertIn('src="app.js"',html)
+        self.assertEqual(client.get('/preview.js').status_code,404)
+        with client.get('/app.js') as js:
+            self.assertEqual(js.status_code,200)
+        self.assertEqual(client.get('/api/state').json['opened'],[])
+
     def test_calendar_and_login(self):
         a=self.register(1)
         for day,hour,minute,ok in [(21,11,59,False),(21,12,0,True),(22,0,0,False),(22,23,59,True)]:

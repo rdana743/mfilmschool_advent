@@ -1,4 +1,10 @@
-import {dayStatus} from './rules.mjs';
+'use strict';
+const demo=window.adventPreview;
+// Presentation only. Dates, rewards and the draw are enforced on the server.
+function dayStatus(date,today,opened) {
+  return opened.includes(date)?'done':date===today?'today':date<today?'missed':'future';
+}
+
 const $ = id => document.getElementById(id);
 const modal = $('modal'), body = $('modal-body'), terms = $('terms');
 const days = Array.from({length:7},(_,i)=>({date:21+i}));
@@ -6,6 +12,7 @@ const finishDate = 28;
 let state, version=0;
 
 async function api(route, payload) {
+  if(demo)return demo.api(route,payload);
   const res=await fetch('/api/'+route,payload ? {
     method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
   } : {cache:'no-store'});
@@ -30,6 +37,10 @@ async function refresh(){
     $('retry').hidden=true;
     $('save-status').textContent='';
   } catch {
+    if(!state){
+      $('hero-open').textContent='Календарь временно недоступен';
+      $('account-copy').textContent='Не удалось загрузить билеты.';
+    }
     $('save-status').textContent='Не удалось обновить календарь. Проверьте соединение.';
     $('retry').hidden=false;
   }
@@ -40,6 +51,7 @@ function render() {
   $('account').hidden=false;
   $('account').textContent=state.registered?'Выйти':'Войти по почте';
   $('account-copy').textContent=state.registered?'Ваши билеты сохранены в профиле.':'Уже участвовали? Войдите, чтобы увидеть свои билеты.';
+  if(demo && state.registered)$('account-copy').textContent='Тестовые билеты в этом браузере.';
   $('retry').hidden=true;
   $('save-status').textContent='';
   const {today,available,opened,results} = state;
@@ -73,6 +85,7 @@ function render() {
   $('draw-result').textContent=results && winningTickets.length===3 && new Set(winningTickets).size===3
     ? 'Выигравшие билеты — '+winningTickets.join(', ')
     : state.paused?'Для розыгрыша не набралось трёх участников. О дальнейших действиях сообщит школа.':'Идёт подведение итогов. Здесь появятся номера трёх выигравших билетов.';
+  if(demo && results)$('draw-result').textContent='Пример итогов розыгрыша — '+winningTickets.join(', ');
   if(winningTickets.some(n=>Object.values(state.gifts).some(g=>g.number===n))) {
     $('draw-result').textContent+=' Поздравляем, ваш билет выиграл! Мы свяжемся с вами.';
   }
@@ -108,6 +121,7 @@ function showGift(day) {
     <a hidden target="_blank" rel="noopener"></a></div>
     <p class="note">Копию подарка отправим на почту. Подарок также доступен в этом кадре.</p>
     <form method="dialog"><button class="primary">Вернуться в календарь</button></form>`;
+  if(demo)body.querySelector('.note').textContent='Тестовый подарок. Письмо не отправляется, промокод не действует.';
   $('number').textContent='Ваш билет № '+day.number;
   body.querySelector('strong').textContent=day.gift;
   body.querySelector('.reward p').textContent=day.tip;
@@ -150,6 +164,12 @@ function formView(content, label, action) {
     catch(err){form.querySelector('.error').textContent=err instanceof TypeError?'Проверьте соединение и повторите попытку.':err.message;}
     finally{btn.disabled=false;}
   };
+  if(demo){
+    for(const [name,value] of Object.entries({email:'demo@example.test',name:'Тестовый участник',phone:'+7 000 000 00 00'})){
+      const input=form.elements.namedItem(name);
+      if(input){input.value=value;input.readOnly=true;}
+    }
+  }
   form.querySelector('textarea,input')?.focus();
   return form;
 }
@@ -179,6 +199,11 @@ async function requestCode(values,form,date){
       body.querySelector('form').requestSubmit();
     });
   $('sent').textContent='Отправляем код на '+values.email+'. Он действует 10 минут.';
+  if(demo){
+    $('modal-title').textContent='Тестовый вход';
+    $('sent').textContent='Введите код '+demo.pin+'. Письмо не отправляется.';
+    $('resend').hidden=true;
+  }
   $('change').onclick=()=>date?answerForm(date,values.answer):login();
   $('resend').onclick=async()=>{
     try{await requestCode(values,pinForm,date);}
@@ -231,6 +256,9 @@ $('hero-open').onclick=()=>state.today===28?showFinal():openDay(state.today);
 $('open-terms').onclick=()=>terms.showModal();
 $('retry').onclick=refresh;
 modal.onclose=()=>body.replaceChildren();
+if(demo)demo.start(apply);
+else {
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 setInterval(()=>{if(!document.hidden)refresh();},15000);
+}
 refresh();

@@ -118,15 +118,16 @@ def error(e):
 
 @app.get('/')
 def home():
-    return send_from_directory(ROOT, 'index.html')
+    html = (ROOT / 'index.html').read_text(encoding='utf-8')
+    return html.replace('<script defer src="preview.js"></script>', '')
 
 
 @app.get('/<file>')
 def asset(file):
-    if file not in {'app.mjs', 'rules.mjs', 'style.css', 'mshk.svg', 'advent.ics', 'restore.jpg'} and not re.fullmatch(
+    if file not in {'app.js', 'style.css', 'mshk.svg', 'advent.ics', 'restore.jpg'} and not re.fullmatch(
             r'(?:MULLER(?:BLACK|BOLD|REGULAR)\.OTF|(?:alpina|aone|engineer|holy|kinopoisk|ornament|skuratov|soundtrack)\.png)', file):
         abort(404)
-    return send_from_directory(ROOT, file, mimetype='text/javascript' if file.endswith('.mjs') else None)
+    return send_from_directory(ROOT, file, mimetype='text/javascript' if file.endswith('.js') else None)
 
 
 @app.get('/api/state')

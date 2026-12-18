@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#10100f">
 <title>Кинолента 2026 — Адвент Московской школы кино</title>
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs"></script>
+<script defer src="preview.js"></script>
+<script defer src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#calendar">Перейти к календарю</a>
@@ -29,6 +30,12 @@
       </div>
     </section>
     <section class="calendar" id="calendar" aria-labelledby="calendar-title">
+      <div class="wrap preview-tools" id="preview-tools" hidden>
+        <div><strong>Предпросмотр</strong><p>Билеты и подарки тестовые. Письма не отправляются.</p>
+        <p id="memory-only" hidden>Хранилище недоступно. Прогресс сохранится только до перезагрузки.</p></div>
+        <select id="demo-day" aria-label="Дата в предпросмотре"></select>
+        <button class="text-btn" type="button" id="reset-preview">Начать заново</button>
+      </div>
       <div class="wrap film-guide">
         <h2 class="visually-hidden" id="calendar-title">Календарь на декабрь</h2>
         <div><button id="hero-open" class="primary" type="button" disabled>Загружаем календарь…</button></div>
