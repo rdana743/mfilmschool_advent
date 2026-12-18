@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Участники · Кинолента МШК</title>
+<link rel="stylesheet" href="admin.css?v=admin1">
+<script defer src="preview.js?v=admin1"></script>
+<script defer src="admin.js?v=admin1"></script>
+</head>
+<body>
+<header><div class="wrap bar"><img src="mshk.svg" alt="МШК" width="70" height="42"><strong>Кинолента 2026</strong><a href="./">К календарю ↗</a><button id="logout" hidden>Выйти</button></div></header>
+<main class="wrap">
+<p id="demo" hidden>Предпросмотр · Здесь только тестовые регистрации из этого браузера. Данные не отправляются на сервер.</p>
+<p id="message" role="status"></p>
+<form id="auth" hidden>
+<p class="label">Московская школа кино</p>
+<h1>Вход в админку</h1>
+<label>Почта администратора<input type="email" name="email" required autocomplete="email"></label>
+<label hidden id="pin-label">Код из письма<input name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+<button class="primary">Получить код</button>
+<button type="button" id="restart" hidden>Запросить новый код</button>
+</form>
+<section id="dashboard" hidden>
+<div class="bar"><h1>Участники</h1><button id="refresh">Обновить</button></div>
+<div class="metrics">
+<div>Регистрации<strong id="total"></strong></div>
+<div>С билетами<strong id="active"></strong></div>
+<div>Выдано билетов<strong id="tickets"></strong></div>
+</div>
+<section class="draw"><h2>Розыгрыш <span>28 декабря · 16:00 мск</span></h2><p id="result"></p><div id="winners"></div></section>
+<form id="search" role="search"><input aria-label="Поиск" type="search" placeholder="Имя, почта, телефон, ответ или билет" maxlength="150"><button class="primary">Найти</button></form>
+<p id="found"></p>
+<div class="head grid"><span>Участник</span><span>Регистрация, мск</span><span>Билеты</span><span>Скидка</span><span>Ответы</span></div>
+<div id="rows"></div>
+<div class="pagination"><button id="prev">Назад</button><span id="page"></span><button id="next">Далее</button></div>
+</section>
+</main>
+</body></html>

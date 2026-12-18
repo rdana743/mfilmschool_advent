@@ -1,0 +1,21 @@
+[Unit]
+Description=Moscow Film School Advent
+After=network.target
+
+[Service]
+User=mshkadvent
+Group=mshkadvent
+WorkingDirectory=/opt/mshk-advent
+EnvironmentFile=/etc/mshk-advent/app.env
+ExecStart=/opt/mshk-advent/venv/bin/gunicorn --bind 127.0.0.1:8796 --workers 2 --threads 4 wsgi:app
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mshk-advent
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

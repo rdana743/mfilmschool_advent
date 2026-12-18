@@ -10,7 +10,7 @@ import time
 from email.message import EmailMessage
 from email.utils import formatdate
 from pathlib import Path
-from server import app, calendar, db, digest, enqueue, init, now
+from server import telegram, app, calendar, db, digest, enqueue, init, now
 
 
 def draw():
@@ -98,11 +98,15 @@ def worker():
                 c.execute('DELETE FROM challenges WHERE created<=?', (now()-3600,))
                 c.execute("DELETE FROM mail WHERE id LIKE 'otp:%' AND created<=?", (now()-600,))
             last_cleanup = now()
-        if not send_one():
+        if telegram() or not send_one():
             time.sleep(1)
 
 
 def check():
+    if telegram():
+        if not os.getenv('TG_HOOK_SECRET') or len(os.getenv('APP_SECRET',''))<32 or not os.getenv('SITE_URL','').startswith('https://') or not app.config['ORIGIN'].startswith('https://'):
+            sys.exit('Не настроены параметры Telegram и HTTPS')
+        return
     required = 'APP_SECRET ORIGIN MAIL_FROM TIP_22 GIFT_27 TIP_27 CODE_23 CODE_24 CODE_25 CODE_26'.split()
     if not app.config['DEV']:
         required += 'SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD'.split()
@@ -137,6 +141,8 @@ def main(command):
         with db() as c:
             for table in ('users', 'tickets', 'codes'):
                 print(table, c.execute('SELECT count(*) FROM '+table).fetchone()[0])
+            if telegram():
+                print('Не хватает параметров подарков:',[k for k in ('CODE_23','CODE_24','CODE_25','CODE_26','TIP_22','TIP_27','GIFT_27') if not os.getenv(k)])
             print('Письма:', dict(c.execute('SELECT status,count(*) FROM mail GROUP BY status')))
             print('Розыгрыш:', dict(c.execute('SELECT * FROM draw').fetchone() or {}))
     elif command == 'winners':

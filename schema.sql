@@ -27,3 +27,14 @@ CREATE TABLE IF NOT EXISTS mail(
  created INTEGER NOT NULL, due INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'queued'
 );
 CREATE INDEX IF NOT EXISTS pending ON mail(status,due);
+CREATE TABLE IF NOT EXISTS admin_sessions(
+ digest TEXT PRIMARY KEY, email TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS telegram_profiles(
+ telegram_id TEXT PRIMARY KEY, uid INTEGER UNIQUE NOT NULL REFERENCES users
+);
+CREATE TABLE IF NOT EXISTS telegram_codes(
+ id TEXT PRIMARY KEY, telegram_id TEXT, digest TEXT, created INTEGER NOT NULL, admin INTEGER NOT NULL,
+ attempts INTEGER NOT NULL DEFAULT 0, used INTEGER NOT NULL DEFAULT 0, ip TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS telegram_limits ON telegram_codes(ip,created);

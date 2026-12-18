@@ -6,9 +6,9 @@
 <meta name="description" content="Кинолента 2026 — семь дней кино с Московской школой кино. Кадры, подарки и розыгрыш трёх наборов 28 декабря.">
 <meta name="theme-color" content="#10100f">
 <title>Кинолента 2026 — Адвент Московской школы кино</title>
-<link rel="stylesheet" href="style.css?v=984f4c6">
-<script defer src="preview.js"></script>
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=admin1">
+<script defer src="preview.js?v=admin1"></script>
+<script defer src="app.js?v=admin1"></script>
 </head>
 <body>
 <a class="skip" href="#calendar">Перейти к календарю</a>
@@ -16,7 +16,8 @@
   <div class="wrap header-inner">
     <a class="brand" href="https://moscowfilmschool.ru/" aria-label="Московская школа кино"><img src="mshk.svg" alt=""></a>
     <nav aria-label="Разделы"><a href="#calendar">Календарь</a><a href="#rules">Как участвовать</a><a href="#prizes">Финал</a></nav>
-    <a class="ticket-link" href="#progress">Мои билеты <b id="nav-count">0</b></a>
+    <div class="auth-nav"><button class="text-btn" id="register" hidden>Зарегистрироваться</button>
+    <a class="ticket-link" href="#progress">Мои билеты <b id="nav-count">0</b></a></div>
   </div>
 </header>
 <main>
@@ -31,10 +32,11 @@
     </section>
     <section class="calendar" id="calendar" aria-labelledby="calendar-title">
       <div class="wrap preview-tools" id="preview-tools" hidden>
-        <div><strong>Предпросмотр</strong><p>Билеты и подарки тестовые. Письма не отправляются.</p>
+        <div><strong>Предпросмотр</strong><p>Данные видны только в этом браузере. Используйте вымышленные контакты.</p>
         <p id="memory-only" hidden>Хранилище недоступно. Прогресс сохранится только до перезагрузки.</p></div>
+        <a href="admin.html">Админка</a>
         <select id="demo-day" aria-label="Дата в предпросмотре"></select>
-        <button class="text-btn" type="button" id="reset-preview">Начать заново</button>
+        <button class="text-btn" type="button" id="reset-preview">Сбросить демо</button>
       </div>
       <div class="wrap film-guide">
         <h2 class="visually-hidden" id="calendar-title">Календарь на декабрь</h2>

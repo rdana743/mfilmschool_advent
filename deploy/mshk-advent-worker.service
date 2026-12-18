@@ -1,0 +1,21 @@
+[Unit]
+Description=Moscow Film School Advent worker
+After=network.target
+
+[Service]
+User=mshkadvent
+Group=mshkadvent
+WorkingDirectory=/opt/mshk-advent
+EnvironmentFile=/etc/mshk-advent/app.env
+ExecStart=/opt/mshk-advent/venv/bin/python manage.py worker
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mshk-advent
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

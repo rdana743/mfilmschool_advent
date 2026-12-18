@@ -259,3 +259,8 @@ dialog{background:white;--red:#202020}
 .preview-tools select{max-width:100%;border:1px solid #8997a2;background:#181e24;color:#fff;padding:9px}
 .preview-tools button{padding-block:7px}
 @media(max-width:540px){.preview-tools{padding:10px 12px;font-size:.84rem;gap:6px 12px}}
+.auth-nav{display:flex;align-items:center;gap:18px;font-size:.94rem}
+.auth-nav .text-btn{color:#86d3ff}
+#account-copy{overflow-wrap:anywhere}
+@media(max-width:970px){.header nav{display:none}}
+@media(max-width:480px){.auth-nav{flex-direction:column-reverse;align-items:flex-end;gap:8px}.header-inner{padding-block:12px}}

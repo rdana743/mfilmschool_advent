@@ -65,16 +65,78 @@ class Product(unittest.TestCase):
     def test_static_only_preview(self):
         client=app.test_client()
         root=Path(__file__).parent
-        self.assertIn('src="preview.js"', (root/'index.html').read_text())
+        self.assertIn('src="preview.js', (root/'index.html').read_text())
         self.assertIn((root/'days.json').read_text().strip(), (root/'preview.js').read_text())
         for path in ['/', '/?preview=1']:
             html=client.get(path).get_data(as_text=True)
             self.assertNotIn('preview.js',html)
-            self.assertIn('src="app.js"',html)
+            self.assertIn('src="app.js',html)
         self.assertEqual(client.get('/preview.js').status_code,404)
         with client.get('/app.js') as js:
             self.assertEqual(js.status_code,200)
         self.assertEqual(client.get('/api/state').json['opened'],[])
+
+    def test_admin_access(self):
+        client=app.test_client()
+        self.assertNotIn('preview.js',client.get('/admin').get_data(as_text=True))
+        self.assertEqual(post(client,'admin/report').status_code,401)
+        a=self.register(1)
+        post(a,'claim',day=21,answer='Солярис')
+        self.assertEqual(post(a,'admin/report').status_code,401)
+        manage.send_one()
+        with patch.dict(os.environ,ADMIN_EMAILS='owner@example.test'):
+            post(client,'admin/code',email='unknown@example.test')
+            self.assertFalse(manage.send_one())
+            challenge=post(client,'admin/code',email='owner@example.test').json['challenge']
+            while manage.send_one():
+                pass
+            for file in (self.directory/'mailbox').glob('*.eml'):
+                msg=BytesParser(policy=policy.default).parsebytes(file.read_bytes())
+                if str(msg['To'])=='owner@example.test':
+                    pin=re.search(r'\d{6}',msg.get_content())[0]
+            self.assertEqual(post(client,'verify',challenge=challenge,pin=pin).status_code,403)
+            self.assertEqual(post(client,'admin/verify',challenge=challenge,pin=pin).status_code,200)
+            result=post(client,'admin/report',q='СОЛЯРИС').json
+            self.assertEqual(result['total'],1)
+            self.assertEqual(result['rows'][0]['tickets'][0]['answer'],'Солярис')
+            self.assertEqual(post(client,'admin/report',q='abcxyz').json['matched'],0)
+            self.assertEqual(post(client,'admin/verify',challenge=challenge,pin=pin).status_code,400)
+            post(client,'admin/logout')
+            self.assertEqual(post(client,'admin/report').status_code,401)
+
+    @patch.dict(os.environ,AUTH_MODE='telegram',ADMIN_TELEGRAM_IDS='999',TG_HOOK_SECRET='hook',SITE_URL=ORIGIN)
+    def test_telegram(self):
+        client=app.test_client()
+        self.assertIn('data-auth="telegram"',client.get('/admin').get_data(as_text=True))
+        self.assertEqual(post(client,'code',email='admin@example.test').status_code,404)
+        def hook(uid,text):
+            return client.post('/api/telegram/webhook',headers={'X-Telegram-Bot-Api-Secret-Token':'hook'},
+                json={'message':{'chat':{'id':uid,'type':'private'},'from':{'id':uid},'text':text}}).json['text']
+        self.assertEqual(client.post('/api/telegram/webhook',json={}).status_code,403)
+        self.assertIn('999',hook(999,'/id'))
+        def start(admin):
+            return post(client,'telegram/start',admin=admin).json['challenge']
+        def pin(uid,key):
+            return re.search(r'\d{6}',hook(uid,'/start '+key))[0]
+        ch=start(False)
+        code=pin(123,ch)
+        self.assertEqual(post(client,'telegram/verify',challenge=ch,pin=code,name='Кадр',phone='1234567890',
+                             email='one@example.test',consent=True).status_code,200)
+        self.assertEqual(post(client,'telegram/verify',challenge=ch,pin=code).status_code,400)
+        self.assertEqual(post(client,'admin/report').status_code,401)
+        self.assertEqual(post(client,'claim',day=21,answer='Фильм').status_code,200)
+        post(client,'logout')
+        ch=start(False)
+        self.assertEqual(post(client,'telegram/verify',challenge=ch,pin=pin(123,ch)).json['opened'],[21])
+        ch=start(True)
+        self.assertIn('не назначен',hook(123,'/start '+ch))
+        self.assertEqual(post(client,'telegram/verify',challenge=ch,pin=pin(999,ch)).status_code,200)
+        data=post(client,'admin/report').json
+        self.assertEqual(data['rows'][0]['telegram'],'123')
+        self.assertEqual(data['tickets'],1)
+        self.assertFalse(manage.send_one())
+        self.ts+=3601
+        self.assertEqual(post(client,'admin/report').status_code,401)
 
     def test_calendar_and_login(self):
         a=self.register(1)

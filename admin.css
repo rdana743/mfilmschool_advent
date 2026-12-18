@@ -1,0 +1,74 @@
+@font-face{font-family:Muller;src:url(MULLERREGULAR.OTF);font-display:swap}
+@font-face{font-family:Muller;font-weight:700;src:url(MULLERBOLD.OTF);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#141414;color:#fff;font:16px/1.45 Muller,Arial,sans-serif}
+.wrap{width:min(1160px,92%);margin:auto}
+header{background:#1b1b1b;border-bottom:1px solid #444}
+header .bar{min-height:74px}
+.bar,#search,.pagination{display:flex;align-items:center;gap:16px}
+.bar a,#refresh{margin-left:auto}
+a,summary,.label{color:#7ed1ff}
+a{text-decoration:none}
+button,input{font:inherit;padding:10px 16px;border:1px solid #676767;color:inherit;background:transparent}
+input{min-width:0;width:100%;background:#222}
+button,summary{cursor:pointer}
+button:hover:enabled,.primary{background:#3aaded;color:#101010;border-color:#3aaded}
+button:disabled{opacity:.45;cursor:default}
+.primary{font-weight:700}
+main{padding:32px 0 70px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
+h2{font-size:22px}
+h2 span,.head,#found,small{font-size:14px;color:#c0c0c0;font-weight:400}
+h2 span{margin-left:10px}
+#demo,.draw,#auth{background:#222;padding:20px;border-left:3px solid #3aaded;margin-bottom:24px}
+#message:not(:empty){margin-bottom:20px;color:#ffad84}
+#auth{max-width:480px;margin:6vh auto;padding:28px}
+#auth h1{font-size:34px}
+#auth input{margin:5px 0 18px}
+#auth label{display:block;margin-top:16px}
+#auth button{margin:4px 0}
+.metrics,#winners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metrics{margin:20px 0}
+.metrics div{background:#f5f5f5;color:#111;padding:20px}
+.metrics div:last-child{background:#3aaded}
+.metrics strong{display:block;font-size:42px}
+.draw{border-color:#9c61f5}
+#result{color:#ddd;margin-top:6px}
+#winners div{margin-top:12px;background:#303030;padding:14px}
+#found{margin:18px 0}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) 1.2fr .65fr .65fr .7fr;align-items:center;gap:10px}
+.head{padding:12px 16px;background:#242424}
+summary{padding:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span:not(:last-child){color:#fff}
+small,b{display:block}
+details{border-bottom:1px solid #424242}
+details[open],summary:hover{background:#202020}
+details[open] summary span:last-child{font-size:0}
+details[open] summary span:last-child:after{content:'Скрыть ↑';font-size:16px}
+.answers{padding:0 16px 18px}
+.answers article{margin-top:12px;padding:16px;background:#151515;border-left:2px solid #3aaded}
+.answers p{white-space:pre-wrap;margin-top:8px}
+.answers b{margin-top:6px}
+.grid span,.answers,#winners{overflow-wrap:anywhere}
+.pagination{justify-content:center;margin-top:24px}
+@media(max-width:760px){
+header .bar{flex-wrap:wrap;gap:10px;font-size:14px}
+header strong{display:none}
+main{padding-top:18px}
+.metrics{gap:6px}
+.metrics div{padding:10px;font-size:13px;display:flex;flex-direction:column;justify-content:space-between}
+.metrics strong{font-size:30px}
+#winners{grid-template-columns:1fr;gap:0}
+h2 span{display:block;margin:4px 0}
+.head{display:none}
+summary.grid{grid-template-columns:1fr 1fr;gap:8px;font-size:14px;padding:14px 10px}
+summary span:first-child{grid-column:1/-1}
+summary span:nth-child(3):before{content:'Билеты '}
+summary span:nth-child(4):before{content:'Скидка '}
+#search{gap:6px}
+#search input{padding:10px}
+}
+#auth>a{display:block;margin:16px 0}

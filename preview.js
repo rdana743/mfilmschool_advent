@@ -47,26 +47,50 @@ window.adventPreview = (() => {
     "question": "Какой фильм 2026 года вам хотелось бы снять самим?"
   }
 ];
-  const key='mshk:static:2026:v1';
   const pin='123456';
+  const key='mshk:static:2026:profiles';
   const select=document.getElementById('demo-day');
   const storageWarning=document.getElementById('memory-only');
   const slots=['20-12','21-11','21-12','22-12','23-12','24-12','25-12','26-12','27-12','28-12','28-16'];
+  const now=()=>Math.floor(Date.now()/1000);
+  function load(){
+    try{return JSON.parse(localStorage.getItem(key))||{users:[]};}
+    catch{return {users:[]};}
+  }
+  let data=load();
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify(data));}
+    catch{if(storageWarning)storageWarning.hidden=false;}
+  }
+  const discount=n=>n>=6?10:n>=3?5:0;
+  function winners(){
+    if(data.slot!=='28-16')return [];
+    const pool=data.users.flatMap(u=>u.tickets.map(t=>({id:u.id,name:u.name,email:u.email,phone:u.phone,number:t.number})));
+    const selected=[];
+    // Stable illustrative selection, separate from the server draw.
+    for(const entry of pool){
+      if(!selected.some(w=>w.id===entry.id))selected.push(entry);
+      if(selected.length===3)return selected;
+    }
+    return [];
+  }
+  function report({q,page}){
+    data=load();
+    const matches=data.users.slice().reverse().filter(u=>[u.name,u.email,u.phone,...u.tickets.flatMap(t=>[t.answer,t.number])].join(' ').toLowerCase().includes(q.trim().toLowerCase()));
+    const rows=matches.slice((page-1)*25,page*25).map(u=>({...u,discount:discount(u.tickets.length)}));
+    return {rows,matched:matches.length,total:data.users.length,active:data.users.filter(u=>u.tickets.length).length,
+      tickets:data.users.reduce((n,u)=>n+u.tickets.length,0),questions:Object.fromEntries(fixtures.map(d=>[d.date,d.question])),
+      winners:winners(),due:data.slot==='28-16'};
+  }
+  if(!select)return {report,key};
   for(const slot of slots){
     const [day,hour]=slot.split('-');
     select.add(new Option(day+' декабря · '+hour+':00',slot));
   }
-  let saved={};
-  try {saved=JSON.parse(localStorage.getItem(key))||{};} catch {storageWarning.hidden=false;}
-  select.value=slots.includes(saved.slot)?saved.slot:'21-12';
-  const tickets=new Set(fixtures.map(d=>d.date).filter(day=>Array.isArray(saved.days)&&saved.days.includes(day)));
-  let signed=!!saved.signed;
-  function save(){
-    try {localStorage.setItem(key,JSON.stringify({slot:select.value,days:[...tickets],signed}));}
-    catch {storageWarning.hidden=false;}
-  }
-  function gift(day){
-    const item={...fixtures.find(d=>d.date===day),number:'DEMO-'+day};
+  select.value=slots.includes(data.slot)?data.slot:'21-12';
+  const currentUser=()=>data.users.find(u=>u.id===data.uid);
+  function gift({day,number}){
+    const item={...fixtures.find(d=>d.date===day),number};
     if(day===22)item.tip='Пример подарка партнёра. Инструкция появится перед запуском.';
     else if(day===27)Object.assign(item,{gift:'Подарок финального дня',tip:'Пример подарка для предпросмотра.'});
     else item.code='TEST-'+day;
@@ -76,34 +100,45 @@ window.adventPreview = (() => {
     const [today,hour]=select.value.split('-').map(Number);
     const available=today>=21&&hour>=12;
     const results=today===28&&hour>=16;
-    const opened=signed?[...tickets].filter(d=>d<today||(d===today&&available)).sort():[];
-    return {today,available,results,opened,registered:signed,profile:signed?'demo':null,
-      gifts:Object.fromEntries(opened.map(d=>[d,gift(d)])),
+    const user=currentUser();
+    const tickets=(user?.tickets||[]).filter(t=>t.day<today||(t.day===today&&available));
+    const opened=tickets.map(t=>t.day);
+    const numbers=winners().map(w=>w.number);
+    return {today,available,results,opened,registered:!!user,profile:user?.id,email:user?.email,
+      gifts:Object.fromEntries(tickets.map(t=>[t.day,gift(t)])),
       question:available?fixtures.find(d=>d.date===today)?.question:null,
-      discount:opened.length>=6?10:opened.length>=3?5:0,
-      winners:results?['DEMO-104','DEMO-215','DEMO-327']:null};
+      discount:discount(tickets.length),winners:numbers,paused:results&&!numbers.length};
   }
   function api(route,payload){
     if(route==='state')return snapshot();
-    if(route==='code')return {challenge:'demo'};
+    if(route==='code')return {challenge:payload.email.trim().toLowerCase()};
     if(route==='verify'){
       if(payload.pin!==pin)throw Error('Для предпросмотра введите '+pin+'.');
-      signed=true;
-    }else if(route==='logout')signed=false;
+      let user=data.users.find(u=>u.email===payload.challenge);
+      if(!user){
+        if(!payload.consent||!payload.name)throw Error('Такого профиля нет. Сначала зарегистрируйтесь.');
+        user={id:data.users.length+1,name:payload.name.trim(),phone:payload.phone,email:payload.challenge,
+          marketing:payload.marketing,created:now(),tickets:[]};
+        data.users.push(user);
+      }
+      data.uid=user.id;
+    }else if(route==='logout')data.uid=null;
     else if(route==='claim'){
-      const current=snapshot();
-      if(!signed||!current.available||current.today!==payload.day||payload.day>27||!payload.answer.trim())throw Error('Этот кадр закрыт.');
-      tickets.add(payload.day);
+      const current=snapshot(),u=currentUser(),day=payload.day;
+      if(!u||!current.available||current.today!==day||day>27||!payload.answer.trim())throw Error('Этот кадр закрыт.');
+      if(!u.tickets.some(t=>t.day===day))u.tickets.push({day,answer:payload.answer.trim(),number:'DEMO-'+u.id+'-'+day,created:now()});
     }else throw Error('Неизвестный запрос');
     save();
     return snapshot();
   }
   function start(update){
     document.getElementById('preview-tools').hidden=false;
-    select.onchange=()=>{save();update(snapshot());};
+    select.onchange=()=>{data.slot=select.value;save();update(snapshot());};
     document.getElementById('reset-preview').onclick=()=>{
-      tickets.clear();signed=false;select.value='21-12';save();update(snapshot());
+      if(data.users.length&&!confirm('Удалить все тестовые профили, ответы и билеты этого браузера?'))return;
+      data={users:[]};select.value='21-12';save();update(snapshot());
     };
+    addEventListener('storage',e=>{if(e.key===key){data=load();select.value=data.slot||'21-12';update(snapshot());}});
   }
   return {api,start,pin};
 })();
