@@ -1,3 +1,4 @@
+export const winningTickets = []; // Три номера после подтверждения результатов
 export const days = [
   {
     date:21,

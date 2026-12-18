@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Кинолента 2026 — семь дней кино с Московской школой кино. Кадры, подарки и розыгрыш трёх боксов 28 декабря.">
+<meta name="description" content="Кинолента 2026 — семь дней кино с Московской школой кино. Кадры, подарки и розыгрыш трёх наборов 28 декабря.">
 <meta name="theme-color" content="#10100f">
 <title>Кинолента 2026 — Адвент Московской школы кино</title>
 <link rel="stylesheet" href="style.css">
@@ -25,70 +25,62 @@
         <p class="eyebrow hero-date">Адвент Московской школы кино <span>21–28 декабря</span></p>
         <h1 id="hero-title">Кинолента <em>2026</em></h1>
         <p class="hero-subtitle">Семь дней кино</p>
-        <p class="hero-copy">Открывайте по кадру в день. Внутри — вопрос, подарок и билет на розыгрыш 28 декабря.</p>
+        <p class="hero-copy">С 21 по 27 декабря отвечайте на вопросы о кино и забирайте подарки. Каждый ответ даёт билет на розыгрыш 28 декабря.</p>
       </div>
     </section>
     <section class="calendar" id="calendar" aria-labelledby="calendar-title">
       <div class="wrap film-guide">
-        <div>
-          <h2 class="visually-hidden" id="calendar-title">Семь кадров до премьеры</h2>
-          <button class="pencil-link" id="hero-open" type="button">Открыть сегодняшний кадр</button>
-        </div>
-        <p id="calendar-description" class="pencil-note">новый кадр в полночь по Москве</p>
+        <h2 class="visually-hidden" id="calendar-title">Календарь на декабрь</h2>
+        <div><button id="hero-open" class="primary" type="button"></button></div>
+        <div class="remind">Каждый день в 12:00 мск <a href="advent.ics" download="Кинолента.ics">Напомнить мне</a></div>
       </div>
       <div class="filmstrip" id="filmstrip">
         <div id="cards" class="film-rows"></div>
       </div>
       <div class="wrap calendar-end">
-      <div class="final-screen" id="final-screen" hidden>
-        <div><p class="eyebrow">28 декабря · Международный день кино</p><h3>Премьера!</h3><p>Кинолента собрана. Сегодня разыгрываем три бокса с мерчем МШК, подарками партнёров и скидками на обучение.</p><a class="primary" id="final-raffle" href="#prizes">К розыгрышу</a></div>
-      </div>
+      <section id="final-screen" hidden tabindex="-1">
+        <p class="eyebrow">28 декабря · Международный день кино</p>
+        <h2>С Днём кино!</h2>
+        <p id="final-copy"></p>
+        <a class="primary" href="https://disk.360.yandex.ru/i/4kZ6kxWuTIwtog" target="_blank" rel="noopener">Смотреть поздравление</a>
+        <p>Всеволод Коршунов, куратор программы «Практическая кинокритика» МШК</p>
+        <div id="results" hidden><h3>Итоги розыгрыша</h3><div id="draw-result" role="status"></div></div>
+      </section>
       <div class="progress" id="progress">
         <div class="progress-ticket">
           <div><h3>Ваши билеты</h3><p id="ticket-copy">Первый билет ждёт в сегодняшнем кадре.</p></div>
           <div class="count" id="count" aria-live="polite">0 <small>/ 7</small></div>
           <div class="meter" id="meter" aria-hidden="true"></div>
         </div>
-        <details class="discounts">
-          <summary>Скидка на обучение <span id="discount">0%</span></summary>
-          <p>Условия для демонстрации</p>
-          <div class="tiers"><span id="tier-three">3 кадра <b>5%</b></span><span id="tier-six">6 кадров <b>10%</b></span></div>
-          <p id="discount-copy">Первая ступень откроется за 3 кадра.</p>
-        </details>
+        <div class="discounts">
+          <h3>Скидка на обучение <span id="discount"></span></h3>
+          <p id="discount-copy" aria-live="polite"></p>
+          <div class="tiers"><span id="tier-three">3 билета <b>5%</b></span><span id="tier-six">6 билетов <b>10%</b></span></div>
+          <small>Предварительные условия</small>
+        </div>
       </div>
-      <div class="demo-bar">
-        <label for="demo-day">Дата в предпросмотре</label><select id="demo-day"></select>
-      </div>
+      <p class="backup">Билеты хранятся в этом браузере. <button class="text-btn" id="export">Сохранить копию</button> · <button class="text-btn" id="import">Восстановить</button><input id="backup-file" type="file" accept=".json" hidden></p>
+      <p role="status" id="save-status"></p>
+      <div class="demo-bar" hidden><label for="demo-day">Дата в предпросмотре</label><select id="demo-day"></select></div>
       </div>
     </section>
   </div>
-  <section class="rules" id="rules" aria-labelledby="rules-title">
+    <section class="rules" id="rules" aria-labelledby="rules-title">
     <div class="wrap section">
       <h2 class="section-title" id="rules-title">Как это работает</h2>
       <div class="steps">
-        <article><h3>Откройте кадр</h3><p>Каждый день с 21 по 27 декабря в календаре доступен новый кадр.</p></article>
+        <article><h3>Откройте кадр</h3><p>С 21 по 27 декабря в 12:00 мск открывается новый кадр. Ответьте до полуночи.</p></article>
         <article><h3>Ответьте на вопрос</h3><p>Все вопросы о кино. Заполните форму при первом участии, дальше нужен только ответ.</p></article>
-        <article><h3>Заберите подарок</h3><p>Промокод, скидка или другой подарок появится в кадре. Копию подарка пришлём на почту.</p></article>
+        <article><h3>Заберите подарок</h3><p>Промокод, скидка или другой подарок появится в кадре. К подарку можно вернуться через открытый кадр.</p></article>
         <article><h3>Участвуйте в финале</h3><p>За каждый день участия начисляется один билет. Чем больше билетов, тем выше шанс на выигрыш.</p></article>
       </div>
     </div>
   </section>
   <section class="prizes" id="prizes" aria-labelledby="prizes-title">
     <div class="wrap prize-layout">
-      <figure><img src="frame-8.jpg" alt="Чёрный подарочный бокс с бантом в кинозале" loading="lazy" width="768" height="512"></figure>
-      <div class="prize-copy">
-        <p class="eyebrow">Премьера · 28 декабря</p>
-        <h2 id="prizes-title">Что в боксах?</h2>
-        <p>Три бокса с мерчем Московской школы кино, подарками от партнёров и скидками на обучение.</p>
-        <p>Участвуйте во всех семи днях, чтобы собрать максимум билетов. Победителей определит генератор случайных чисел.</p>
-        <details class="raffle" id="raffle">
-          <summary>Попробовать розыгрыш</summary>
-          <p>В демо участвуют тестовые профили и ваши билеты. После выигрыша остальные билеты победителя выбывают.</p>
-          <button class="primary" id="draw" type="button">Разыграть три бокса</button>
-          <div id="draw-result" role="status"></div>
-          <button class="text-btn" id="reset-draw" type="button" hidden>Сбросить демо-результат</button>
-        </details>
-      </div>
+      <div><p class="eyebrow">28 декабря · 16:00 мск</p><h2 class="section-title" id="prizes-title">Три подарочных набора</h2></div>
+      <div class="prize-copy"><p>В каждом наборе — мерч МШК, подарки партнёров и скидки на обучение.</p>
+      <p>Случайным образом выберем три билета. Один участник может выиграть один набор. Итоги появятся в кадре 28 декабря.</p></div>
     </div>
   </section>
   <section class="kinotop" aria-labelledby="kinotop-title">
@@ -118,10 +110,14 @@
     <div class="partners" aria-labelledby="partners-title">
       <h2 class="eyebrow" id="partners-title">Партнёры адвента</h2>
       <ul>
-        <li><a href="https://ornament-mag.com/"><img src="ornament.svg" alt="ORNAMENT"></a></li>
-        <li><a href="https://nonfiction.ru/"><img src="alpina.svg" alt="Альпина нон-фикшн"></a></li>
-        <li><a href="https://holycorn.ru/"><img src="holycorn.png" alt="HOLY CORN"></a></li>
-        <li><a href="https://engineer-history.ru/"><img src="engineer.svg" alt="Глазами инженера"></a></li>
+        <li><img src="kinopoisk.png" alt="Кинопоиск"></li>
+        <li><img src="aone.png" alt="A-ONE"></li>
+        <li><img src="skuratov.png" alt="Скуратов"></li>
+        <li><img src="alpina.png" alt="Альпина нон-фикшн"></li>
+        <li><img src="ornament.png" alt="ORNAMENT"></li>
+        <li><img src="engineer.png" alt="Глазами инженера"></li>
+        <li><img src="holy.png" alt="Holy Corn"></li>
+        <li><img src="restore.jpg" alt="restore:"></li>
       </ul>
     </div>
     <div class="footer-nav">
@@ -143,9 +139,9 @@
     <form method="dialog" class="close-form"><button class="close" aria-label="Закрыть правила">×</button></form>
     <p class="eyebrow accent">Предпросмотр</p><h2 id="terms-title">Правила акции</h2>
     <ul class="terms-list">
-      <li>Участие открыто с 21 по 27 декабря. Смена дня происходит в полночь по московскому времени.</li>
+      <li>Участие открыто с 21 по 27 декабря. Кадр доступен с 12:00 до конца дня по московскому времени.</li>
       <li>При первом участии нужна регистрация. За ответ на вопрос текущего дня начисляется один билет и открывается подарок. Пропущенный день засчитать позднее нельзя.</li>
-      <li>28 декабря случайным образом выбираются три билета. После выигрыша остальные билеты участника исключаются из розыгрыша. Один участник может выиграть один бокс.</li>
+      <li>28 декабря случайным образом выбираются три билета. После выигрыша остальные билеты участника исключаются из розыгрыша. Один участник может выиграть один набор.</li>
     </ul>
     <p class="note">Это краткая версия правил для предпросмотра.</p>
   </div>
